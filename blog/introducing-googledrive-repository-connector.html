@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zero-SDK Google Workspace RAG, Multi-Replica Changes API &amp; Fail-Closed ACLs: Announcing the Google Drive Repository Connector</title>
+  <meta name="description" content="Discover OpenCrawling's native Google Drive &amp; Shared Drives Repository Connector (oc-googledrive-repository-connector). Built on Java 25 HttpClient and pure RS256 JWT signing with zero external Google SDK dependencies, HTML Docs export, explicit TOO_LARGE reporting, shared JDBC ControlPlaneStore state, pre-crawl discovery, and fail-closed Zero-Trust ACLs.">
+  <meta name="keywords" content="google drive, google workspace rag, shared drives, google drive api v3, oc-googledrive-repository-connector, service account rs256, changes api, zero-trust acls, controlplanestore, java 25 virtual threads, open ingestion standard, enterprise rag, model context protocol">
+  <meta name="author" content="OpenCrawling Core Team">
+  <link rel="canonical" href="https://opencrawling.org/blog/introducing-googledrive-repository-connector.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://opencrawling.org/blog/introducing-googledrive-repository-connector.html">
+  <meta property="og:title" content="Zero-SDK Google Workspace RAG, Multi-Replica Changes API &amp; Fail-Closed ACLs: Announcing the Google Drive Repository Connector">
+  <meta property="og:description" content="Discover OpenCrawling's native Google Drive &amp; Shared Drives Repository Connector (oc-googledrive-repository-connector). Zero external Google SDKs, HTML Docs export, explicit TOO_LARGE ledger reporting, multi-replica Control Plane state, pre-crawl discovery, and fail-closed Zero-Trust ACLs.">
+  <meta property="og:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://opencrawling.org/blog/introducing-googledrive-repository-connector.html">
+  <meta property="twitter:title" content="Zero-SDK Google Workspace RAG, Multi-Replica Changes API &amp; Fail-Closed ACLs: Announcing the Google Drive Repository Connector">
+  <meta property="twitter:description" content="Discover OpenCrawling's native Google Drive &amp; Shared Drives Repository Connector (oc-googledrive-repository-connector). Zero external Google SDKs, HTML Docs export, explicit TOO_LARGE ledger reporting, multi-replica Control Plane state, pre-crawl discovery, and fail-closed Zero-Trust ACLs.">
+  <meta property="twitter:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334D399' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3h6l6 10.5-3 5.5H6l-3-5.5L9 3Z'/%3E%3Cpath d='M9 3l6 10.5'/%3E%3Cpath d='M3 13.5h18'/%3E%3C/svg%3E">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Zero-SDK Google Workspace RAG, Multi-Replica Changes API & Fail-Closed ACLs: Announcing the Google Drive Repository Connector",
+    "description": "Discover OpenCrawling's native Google Drive & Shared Drives Repository Connector (oc-googledrive-repository-connector). Built on Java 25 HttpClient and pure RS256 JWT signing with zero external Google SDK dependencies, HTML Docs export, explicit TOO_LARGE reporting, shared JDBC ControlPlaneStore state, pre-crawl discovery, and fail-closed Zero-Trust ACLs.",
+    "datePublished": "2026-11-21",
+    "author": { "@type": "Organization", "name": "OpenCrawling Core Team" },
+    "publisher": { "@type": "Organization", "name": "OpenCrawling", "logo": { "@type": "ImageObject", "url": "https://opencrawling.org/assets/logo-without-text-200px.png" } },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://opencrawling.org/blog/introducing-googledrive-repository-connector.html" }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+    .skip-link:focus-visible {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 2000;
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      background: #0F172A;
+      color: #6EE7B7;
+      border: 2px solid #34D399;
+      text-decoration: none;
+      font-weight: 600;
+      outline: 3px solid #34D399;
+      outline-offset: 2px;
+    }
+    .blog-article-wrapper { max-width: 840px; margin: 0 auto; padding: 6rem 2rem 4rem; }
+    .blog-hero { margin-bottom: 3rem; }
+    .blog-meta { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .blog-category-badge { font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.9rem; border-radius: 99px; background: linear-gradient(135deg, #2563EB, #10B981); color: #FFFFFF; letter-spacing: 0.05em; text-transform: uppercase; }
+    .blog-meta-date, .blog-meta-read { font-size: 0.85rem; color: var(--text-muted); }
+    .blog-article-title { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; line-height: 1.15; background: linear-gradient(135deg, #F8FAFC, #93C5FD, #34D399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1.5rem; }
+    .blog-article-title:focus-visible { outline: 3px solid #34D399; outline-offset: 6px; border-radius: 6px; }
+    .blog-article-lead { font-size: 1.15rem; line-height: 1.8; color: var(--text-secondary); border-left: 3px solid #10B981; padding-left: 1.25rem; margin-bottom: 2.5rem; }
+    .blog-divider { border: none; border-top: 1px solid rgba(255,255,255,0.07); margin: 2.5rem 0; }
+    .blog-article-body h2 { font-size: 1.6rem; font-weight: 700; color: #F1F5F9; margin-top: 2.5rem; margin-bottom: 1rem; }
+    .blog-article-body h2 .section-num { color: #34D399; font-size: 1rem; }
+    .blog-article-body h3 { font-size: 1.15rem; font-weight: 600; color: #93C5FD; margin-top: 1.8rem; margin-bottom: 0.75rem; }
+    .blog-article-body p { font-size: 1rem; line-height: 1.85; color: var(--text-secondary); margin-bottom: 1.25rem; }
+    .blog-article-body ul, .blog-article-body ol { margin: 1rem 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.85; }
+    .blog-article-body li { margin-bottom: 0.5rem; }
+    .blog-article-body strong { color: #F1F5F9; font-weight: 600; }
+    .blog-article-body code { background: rgba(16,185,129,0.12); border: 1px solid rgba(52,211,153,0.3); border-radius: 4px; padding: 0.15em 0.45em; font-family: var(--font-mono); font-size: 0.88em; color: #A7F3D0; }
+    .blog-article-body figure { margin: 1.5rem 0 2rem; }
+    .blog-article-body figcaption { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 500; }
+    .blog-article-body pre { background: #05080E; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 1.5rem; overflow-x: auto; margin: 0; position: relative; }
+    .blog-article-body pre:focus-visible { outline: 3px solid #34D399; outline-offset: 3px; }
+    .blog-article-body pre code { background: transparent; border: none; padding: 0; color: #CBD5E1; font-size: 0.875rem; line-height: 1.7; }
+    .callout-box { border-radius: 10px; padding: 1.25rem 1.5rem; margin: 1.75rem 0; border-left: 3px solid; display: flex; gap: 1rem; align-items: flex-start; }
+    .callout-box.info { background: rgba(59,130,246,0.08); border-color: #3B82F6; }
+    .callout-box.tip { background: rgba(16,185,129,0.08); border-color: #10B981; }
+    .callout-box.warning { background: rgba(245,158,11,0.08); border-color: #F59E0B; }
+    .callout-icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 0.1rem; }
+    .callout-box p { margin: 0; font-size: 0.95rem; }
+    .arch-flow-diagram { background: #080D18; border: 1px solid rgba(52,211,153,0.28); border-radius: 12px; padding: 2rem; margin: 2rem 0; text-align: center; }
+    .arch-flow-diagram .flow-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: #34D399; font-weight: 700; margin-bottom: 1.5rem; }
+    .flow-nodes { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+    .flow-node { background: #0F172A; border: 1.5px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.6rem 1rem; font-size: 0.8rem; color: #CBD5E1; white-space: nowrap; }
+    .flow-node.highlight { border-color: #10B981; color: #A7F3D0; background: rgba(16,185,129,0.14); font-weight: 600; }
+    .flow-node.accent { border-color: #3B82F6; color: #BFDBFE; background: rgba(59,130,246,0.14); font-weight: 600; }
+    .flow-arrow { color: #64748B; font-size: 1rem; }
+    .highlight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 1.75rem 0 2rem; }
+    .highlight-card { background: rgba(15,23,42,0.7); border: 1px solid rgba(52,211,153,0.2); border-radius: 10px; padding: 1.25rem; }
+    .highlight-card h3 { margin-top: 0; margin-bottom: 0.45rem; font-size: 1rem; color: #6EE7B7; }
+    .highlight-card p { margin: 0; font-size: 0.9rem; line-height: 1.65; }
+    .back-link-wrapper { margin-bottom: 2.5rem; }
+    .back-link { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--text-muted); text-decoration: none; transition: color 0.2s ease; }
+    .back-link:hover, .back-link:focus-visible { color: #34D399; outline-offset: 4px; }
+    .article-cta { background: rgba(16,185,129,0.06); border: 1px solid rgba(52,211,153,0.28); border-radius: 12px; padding: 2rem; margin-top: 3rem; text-align: center; }
+    .article-cta h2 { font-size: 1.35rem; font-weight: 700; color: #6EE7B7; margin-top: 0; margin-bottom: 0.75rem; }
+    .article-cta p { color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .table-scroll { overflow-x: auto; margin: 1.5rem 0 2rem; }
+    .config-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .config-table caption { text-align: left; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.6rem; font-weight: 500; }
+    .config-table th { background: rgba(16,185,129,0.1); color: #6EE7B7; font-weight: 600; padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid rgba(52,211,153,0.28); }
+    .config-table td, .config-table tbody th { padding: 0.65rem 1rem; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: top; text-align: left; font-weight: 400; }
+    .config-table tbody th { color: #F1F5F9; font-weight: 600; background: transparent; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .config-table td code { font-size: 0.82em; }
+    .config-table tr:last-child td, .config-table tr:last-child th { border-bottom: none; }
+    html.light .blog-article-title { background: linear-gradient(135deg, #0F172A, #1D4ED8, #047857); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    html.light .blog-article-body h2, html.light .blog-article-body strong, html.light .config-table tbody th { color: #0F172A; }
+    html.light .blog-article-body h2 .section-num, html.light .article-cta h2, html.light .config-table th, html.light .highlight-card h3 { color: #047857; }
+    html.light .blog-article-body h3 { color: #1D4ED8; }
+    html.light .blog-article-body code { background: rgba(4,120,87,0.08); border-color: rgba(4,120,87,0.25); color: #065F46; }
+    html.light .highlight-card { background: rgba(241,245,249,0.85); border-color: rgba(4,120,87,0.2); }
+  </style>
+</head>
+<body>
+  <a href="#article-heading" class="skip-link visually-hidden">Skip to article content</a>
+
+  <div class="glow-bg-grid" aria-hidden="true"></div>
+  <div class="glow-blob glow-blob-1" aria-hidden="true"></div>
+  <div class="glow-blob glow-blob-2" aria-hidden="true"></div>
+
+  <!-- Header / Navigation -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="../index.html" class="brand" id="nav-brand">
+        <img src="../assets/logo-without-text-200px.png" alt="OpenCrawling" class="brand-logo" width="36" height="36">
+        <span class="brand-name">OpenCrawling</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html#features">Features</a></li>
+          <li><a href="../sdk.html">Java SDK</a></li>
+          <li><a href="../index.html#standard">Open Standard</a></li>
+          <li><a href="../index.html#getting-started">Quick Start</a></li>
+          <li><a href="../download.html">Download</a></li>
+          <li><a href="../mcp.html">MCP Server</a></li>
+          <li><a href="../observability.html">Observability</a></li>
+          <li><a href="../index.html#blog" class="active">Blog</a></li>
+          <li><a href="../comparison.html">Compare</a></li>
+          <li><a href="../deck/">Vision Deck</a></li>
+          <li><a href="../team.html">Team</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle color theme">
+          <svg class="sun-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="moon-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <a href="https://github.com/OpenCrawling/opencrawling" target="_blank" rel="noopener noreferrer" class="github-btn" id="github-link">
+          <svg class="github-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" width="18" height="18"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.35 3.12.88.01.64.01 1.25.01 1.42 0 .21-.15.47-.55.38A8.006 8.006 0 0 1 0 8c0-4.42 3.58-8 8-8z"/></svg>
+          <span>Star</span>
+        </a>
+        <button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="blog-article-wrapper">
+    <div class="back-link-wrapper">
+      <a href="../index.html#blog" class="back-link">&larr; Back to Blog Articles</a>
+    </div>
+
+    <header class="blog-hero">
+      <div class="blog-meta">
+        <span class="blog-category-badge">Connector Release</span>
+        <time class="blog-meta-date" datetime="2026-11-21">November 21, 2026</time>
+        <span class="blog-meta-read">9 min read</span>
+      </div>
+      <h1 id="article-heading" tabindex="-1" class="blog-article-title">Zero-SDK Google Workspace RAG, Multi-Replica Changes API &amp; Fail-Closed ACLs: Announcing the Google Drive Repository Connector</h1>
+      <p class="blog-article-lead">
+        Google Drive and Shared Drives are where modern engineering specs, runbooks, and executive memos live—yet connecting them safely to enterprise AI pipelines is notoriously fragile. Today we are introducing the native <strong>Google Drive Repository Connector</strong> (<code>oc-googledrive-repository-connector</code>, issue <code>#339</code> / PR <code>#436</code>), built directly on Java 25 <code>HttpClient</code> and pure <code>java.security</code> RS256 JWT signing with zero external Google SDK bloat, structure-preserving HTML exports, multi-replica <code>ControlPlaneStore</code> state, explicit <code>TOO_LARGE</code> reporting, and fail-closed Zero-Trust ACLs.
+      </p>
+    </header>
+
+    <hr class="blog-divider">
+
+    <article class="blog-article-body">
+      <h2><span class="section-num">1. </span>Why Naive Google Drive Loaders Break in Production</h2>
+      <p>
+        Almost every RAG tutorial starts with a twenty-line Google Drive loader. Put that loader into a regulated Google Workspace organization and five structural cracks open on day one:
+      </p>
+      <ul>
+        <li><strong>Over-privileged Domain-Wide Delegation:</strong> Many connectors force Google Workspace admins to grant tenant-wide Domain-Wide Delegation before a single folder can be crawled—creating an immediate InfoSec blocker when teams only want to index one Shared Drive or two procedure folders.</li>
+        <li><strong>Flat Text Exports Destroy Structure:</strong> Exporting Google Docs as <code>text/plain</code> throws away <code>&lt;h1&gt;</code>–<code>&lt;h6&gt;</code> heading boundaries, breaking structure-aware chunking and degrading citation relevance, while blindly crawling Google Sheets and Forms floods vector stores with noisy cell grids.</li>
+        <li><strong>Silent Oversized File Drops:</strong> Google Drive caps native <code>/export</code> responses at 10 MB (<code>exportSizeLimitExceeded</code>), and enterprises regularly store 100 MB+ PDFs. Silently skipping those files leaves operators guessing why critical manuals never showed up in search.</li>
+        <li><strong>Replica State Drift:</strong> Storing the Changes API <code>startPageToken</code> on local container disk breaks the moment OpenCrawling runs behind a cluster-safe scheduler across multiple replicas.</li>
+        <li><strong>Permission Leakage:</strong> Public-link files (<code>type=anyone</code>), expired sharing grants, or unreadable permissions silently turning into <code>public</code> chunks undermine Zero-Trust retrieval.</li>
+      </ul>
+
+      <div class="callout-box tip">
+        <span class="callout-icon" aria-hidden="true">🔐</span>
+        <p><strong>Least-Privilege First — No Domain-Wide Delegation Required:</strong> Share a folder or Shared Drive directly with your Google Cloud Service Account email (Viewer / <code>drive.readonly</code>) and start crawling immediately. Domain-Wide Delegation (<code>delegated-user</code> / JWT <code>sub</code> claim) remains strictly optional, and <code>serviceAccountJson</code> is automatically masked as <code>********</code> across the Platform API and Admin UI.</p>
+      </div>
+
+      <h2><span class="section-num">2. </span>Zero-SDK Java 25 Architecture &amp; Decoupled Flow</h2>
+      <p>
+        Rather than pulling dozens of transitive Google Java SDK and Guava/Protobuf conflicts into the runtime classpath, <code>GoogleDriveClient</code> talks directly to the official <strong>Google Drive REST API v3</strong> over Java 25's native <code>java.net.http.HttpClient</code>. Service Account JWT assertions are signed in pure JDK <code>java.security</code> (PKCS#8 RSA <code>SHA256withRSA</code> / <code>RS256</code>), cached in memory with proactive renewal, retried once on HTTP <code>401</code>, and protected by jittered exponential backoff + <code>Retry-After</code> handling on HTTP <code>429</code>, Drive <code>403</code> rate-limit responses, and <code>5xx</code> errors.
+      </p>
+
+      <div class="arch-flow-diagram" role="region" aria-label="Google Drive REST API v3 to OpenCrawling decoupled ingestion architecture flow">
+        <div class="flow-title">Google Drive API v3 &rarr; Zero-Trust Multi-Replica Decoupled Pipeline</div>
+        <div class="flow-nodes">
+          <div class="flow-node highlight">Google Drive &amp; Shared Drives<br><small>RS256 JWT (drive.readonly)</small></div>
+          <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+          <div class="flow-node">GoogleDriveRepositoryConnector<br><small>Changes API, Tree &amp; Discovery</small></div>
+          <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+          <div class="flow-node accent">ControlPlaneStore (JDBC)<br><small>Shared startPageToken</small></div>
+          <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+          <div class="flow-node">Kafka + Tika 4 + Embed<br><small>HTML Export &amp; TOO_LARGE Ledger</small></div>
+          <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+          <div class="flow-node highlight">Vector Store + MCP<br><small>Zero-Trust ACL Retrieval</small></div>
+        </div>
+      </div>
+
+      <div class="highlight-grid">
+        <div class="highlight-card">
+          <h3>Zero External Google SDKs</h3>
+          <p>Native Java 25 <code>HttpClient</code> + pure JDK PKCS#8 <code>RS256</code> JWT signing, OAuth 2.0 refresh tokens, and static Bearer tokens for local emulators.</p>
+        </div>
+        <div class="highlight-card">
+          <h3>Structure-Preserving Exports</h3>
+          <p>Google Docs export as <code>text/html</code> (keeping headings intact for structure-aware chunking), Slides as <code>text/plain</code>, and Sheets &amp; Forms are excluded by default.</p>
+        </div>
+        <div class="highlight-card">
+          <h3>Explicit <code>TOO_LARGE</code> Auditing</h3>
+          <p>Files over <code>max-file-size-bytes</code> (50 MB) or Drive's 10 MB <code>/export</code> cap are logged as <code>SKIPPED</code> (<code>errorCode="TOO_LARGE"</code>) in the job audit ledger.</p>
+        </div>
+      </div>
+
+      <h2><span class="section-num">3. </span>Rich Metadata, Constant-Heap Streaming &amp; <code>TOO_LARGE</code> Visibility</h2>
+      <p>
+        Every indexed file receives a canonical internal URI (<code>googledrive://drives/&lt;driveId&gt;/files/&lt;fileId&gt;</code>) while preserving human-facing context for search results and AI citations:
+      </p>
+      <ul>
+        <li><strong>Clickable Browser Citations:</strong> Maps Drive's <code>webViewLink</code> to <code>url</code>, <code>webViewLink</code>, and <code>googledrive.webViewLink</code>, and preserves the original Drive file name as <code>title</code> while appending export extensions (<code>.html</code>, <code>.txt</code>) on <code>name</code>/<code>filename</code> for downstream Apache Tika detection.</li>
+        <li><strong>Folder Breadcrumbs &amp; Custom Properties:</strong> Resolves ancestor chains (including mapping the My Drive <code>"root"</code> alias via <code>GET /files/root</code>) into <code>breadcrumbs</code> and <code>path</code>, and emits Drive <code>properties</code> and <code>appProperties</code> as <code>googledrive_prop_&lt;key&gt;</code>.</li>
+        <li><strong>Composite <code>versionKey</code> Skipping:</strong> Combines Drive's <code>version</code>, <code>headRevisionId</code>, and <code>md5Checksum</code> into <code>googledrive.versionKey</code> so unchanged files are skipped before opening a content download stream.</li>
+        <li><strong>Constant-Heap Spooling &amp; <code>TOO_LARGE</code> Ledger Entries:</strong> Both <code>?alt=media</code> binaries and <code>/export</code> streams write straight to auto-deleting temporary files (<code>TempFileInputStream</code>). Whenever a file breaches <code>max-file-size-bytes</code> or triggers Drive's <code>exportSizeLimitExceeded</code> error, <code>GoogleDriveDocumentBuilder.buildTooLarge(...)</code> flags <code>opencrawling.document.status=TOO_LARGE</code>, and <code>JobOrchestrator</code> records an explicit <code>DocumentLedgerEntry.skipped(..., "TOO_LARGE", reason)</code> plus a <code>WARN</code> trace event.</li>
+      </ul>
+
+      <h2><span class="section-num">4. </span>Multi-Replica Changes API, Cascading Tombstones &amp; Empty-Listing Guard</h2>
+      <p>
+        In <code>crawl-mode: changes</code> (the default), the connector anchors incremental sync to Drive's <code>/changes/startPageToken</code> and <code>/changes</code> endpoints. Instead of relying on local container files, <code>ControlPlaneGoogleDriveStateStore</code> persists the page token, <code>lastFullScanAt</code>, folder hierarchy map, and file <code>versionKey</code> + SHA-256 <code>permissionsFingerprint</code> snapshots inside OpenCrawling's shared <strong><code>ControlPlaneStore</code></strong> (PostgreSQL <code>oc_setting</code> in JDBC mode). Any runtime replica can pick up the next scheduled run without losing cursor position.
+      </p>
+      <ul>
+        <li><strong>Cascading Folder Tombstones:</strong> Trashing, deleting, or moving a folder outside the configured <code>root-folder-ids</code> scope automatically emits <code>DocumentAction.DELETE</code> tombstones for every known descendant file.</li>
+        <li><strong>Automatic Recovery on Expired Tokens:</strong> HTTP <code>400</code> or <code>410</code> invalid page tokens cleanly trigger a full reconciliation pass and acquire a fresh <code>startPageToken</code>.</li>
+        <li><strong>Periodic Full Reconciliation + Empty-Listing Guard:</strong> Configuring <code>full-scan-interval</code> (e.g. <code>P7D</code>) with optional <code>full-scan-window</code> and <code>full-scan-timezone</code> periodically reconciles silent permission-only updates—and if an outage or revoked grant causes a full enumeration to return <code>0</code> files while items are indexed, the <strong>empty-listing guard</strong> refuses to emit mass tombstones.</li>
+      </ul>
+
+      <h2><span class="section-num">5. </span>Fail-Closed Zero-Trust ACL Mapping &amp; Pre-Crawl Discovery</h2>
+      <p>
+        <code>GoogleDriveSecurityMapper</code> converts <code>GET /drive/v3/files/{fileId}/permissions</code> into OIS <code>SecurityConfig</code> rules enforced end-to-end by OpenCrawling's Secure MCP Server (<code>DocumentAccessGate</code> / <code>McpAclEvaluator</code>). Deleted permissions and expired grants (<code>expirationTime &lt;= now</code>) are stripped before mapping:
+      </p>
+
+      <div class="table-scroll">
+        <table class="config-table">
+          <caption>Mapping between Google Drive v3 permission types and Open Ingestion Standard (OIS) security principals</caption>
+          <thead>
+            <tr>
+              <th scope="col">Drive Permission Type</th>
+              <th scope="col">OIS Security Principal</th>
+              <th scope="col">Zero-Trust Guarantee</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>type: "user"</code></th>
+              <td><code>identityType: "user"</code>, lowercased <code>emailAddress</code></td>
+              <td><code>owner</code>, <code>organizer</code>, <code>fileOrganizer</code>, and <code>writer</code> map to <code>write</code>; <code>commenter</code> and <code>reader</code> map to <code>read</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>type: "group"</code></th>
+              <td><code>identityType: "group"</code>, lowercased group email</td>
+              <td>Directly matches Google Group claims supplied in MCP <code>userRoles</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>type: "domain"</code></th>
+              <td><code>identityType: "group"</code>, <code>domain:&lt;domain&gt;</code></td>
+              <td>Prefix customizable via <code>domain-identity-prefix</code> (default <code>domain:</code>).</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>type: "anyone"</code></th>
+              <td>Ignored by default (<code>public</code> only if <code>allow-anyone-public=true</code>)</td>
+              <td>Strict opt-in prevents accidental exposure of "anyone with the link" drafts.</td>
+            </tr>
+            <tr>
+              <th scope="row">Missing / Unreadable ACL</th>
+              <td><code>SecurityConfig.none()</code> (<code>permissions: []</code>)</td>
+              <td>Always <strong>fails closed</strong>—never defaults to <code>public</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        The connector also implements <code>DiscoverableRepositoryConnector</code> (<code>explore</code>, <code>dryRun</code>, <code>crawlStart</code>) and <code>DocumentFetchingRepositoryConnector</code> (<code>fetchDocument</code>), enforcing live Drive permissions page-by-page through <code>VisibilityFilter</code> so AI agents can inspect Shared Drives and trigger scoped dynamic crawls without probing hidden folders.
+      </p>
+
+      <h2><span class="section-num">6. </span>Quick Configuration Reference</h2>
+
+      <figure>
+        <figcaption id="gdrive-yaml-caption">Sample <code>application.yml</code> configuration for <code>oc-googledrive-repository-connector</code></figcaption>
+        <pre role="region" aria-labelledby="gdrive-yaml-caption" tabindex="0"><code class="language-yaml">spring:
+  opencrawling:
+    repository-connector-type: googledrive
+    connector:
+      type: googledrive
+      googledrive:
+        auth-type: "service_account"             # service_account | oauth2 | bearer
+        service-account-json: "${GOOGLEDRIVE_SERVICE_ACCOUNT_JSON}"
+        delegated-user: ""                       # optional; leave blank unless using DWD
+        drive-id: "0AO_SUPPORT"                  # Shared Drive ID (empty for My Drive)
+        root-folder-ids: "folder-procedures"
+        include-subfolders: true
+        include-shared-drives: true
+        crawl-mode: "changes"                    # changes | tree
+        full-scan-interval: "P7D"
+        full-scan-window: "01:00-05:00"
+        full-scan-timezone: "UTC"
+        export-doc-mime-type: "text/html"
+        export-slides-mime-type: "text/plain"
+        excluded-mime-types: "application/vnd.google-apps.spreadsheet,application/vnd.google-apps.form"
+        max-file-size-bytes: 52428800            # 50 MB -> larger files reported as TOO_LARGE
+        include-custom-properties: true
+        include-acls: true
+        allow-anyone-public: false
+        parallelism: 4</code></pre>
+      </figure>
+
+      <h2><span class="section-num">7. </span>Dual-Tier Automated Verification (Drive v3 Emulator &amp; Decoupled Stack)</h2>
+      <p>
+        Because Google Workspace SaaS cannot run as a local container, PR <code>#436</code> ships a zero-dependency Python 3 <strong>Google Drive REST API v3 &amp; OAuth2 emulator</strong> (<code>oc-googledrive-repository-connector/googledrive-mock/googledrive_mock.py</code>) generating valid Tika-parseable PDFs, Docs HTML exports, Slides plain-text exports, excluded Sheets/Forms, a 100 MB oversized <code>TOO_LARGE</code> PDF, and live mutation endpoints powering two automated test suites:
+      </p>
+      <ul>
+        <li><strong>Fast Standalone Suite (<code>./scripts/test-googledrive-connector.sh</code>):</strong> Wired into CI (<code>.github/workflows/integration-tests.yml</code>), runs contract smoke checks against the mock, executes all <strong>21 connector tests</strong>, and runs <strong>128 runtime wiring tests</strong>—including <code>ControlPlaneGoogleDriveStateStoreTest</code> proving two independent JDBC replicas share Changes API state and <code>JobOrchestrator</code> records <code>TOO_LARGE</code> as <code>SKIPPED</code>, plus <code>PlatformApiV1UnitTest</code> confirming <code>serviceAccountJson</code> masking.</li>
+        <li><strong>9-Step Decoupled E2E Suite (<code>./scripts/test-googledrive-decoupled.sh</code>):</strong> Boots the full Docker Compose stack (<code>googledrive-mock</code>, PostgreSQL 17 + <code>pgvector</code> + JDBC Control Plane, Redis, Ollama <code>mxbai-embed-large</code>, Kafka, Tika 4 ForkParser, and Secure MCP Server), validating indexed content, default Sheets/Forms exclusion, <code>1 too_large</code> reporting, 5-persona MCP Zero-Trust enforcement, live Changes API mutations + cascading folder trash tombstones, persisted <code>startPageToken</code> advancement in <code>oc_setting</code>, and permission-only reconciliation via <code>crawl-mode: tree</code>.</li>
+      </ul>
+
+      <figure>
+        <figcaption id="gdrive-test-caption">Run the standalone and full decoupled Google Drive test suites locally</figcaption>
+        <pre role="region" aria-labelledby="gdrive-test-caption" tabindex="0"><code class="language-bash"># 1. Fast standalone Drive API v3 contract, unit &amp; multi-replica runtime wiring suite
+./scripts/test-googledrive-connector.sh
+
+# 2. Full 9-step decoupled pipeline test (Mock -&gt; Kafka -&gt; Tika -&gt; Ollama -&gt; pgvector -&gt; MCP)
+./scripts/test-googledrive-decoupled.sh --local</code></pre>
+      </figure>
+
+      <div class="article-cta">
+        <h2>Ready to Connect Google Drive &amp; Shared Drives to Zero-Trust Enterprise AI?</h2>
+        <p>Explore the full Wiki specification, test Google Drive interactively in our browser pipeline simulator, or inspect PR #436 on GitHub.</p>
+        <div class="cta-buttons">
+          <a href="https://github.com/OpenCrawling/opencrawling/wiki/Google-Drive-Repository-Connector" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Read Google Drive Wiki Guide</a>
+          <a href="../index.html#simulator" class="btn btn-secondary">Try Google Drive in Simulator</a>
+          <a href="https://github.com/opencrawling/opencrawling/pull/436" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">View PR #436 on GitHub</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <p>&copy; 2026 OpenCrawling. Apache-2.0 Licensed. Built for Zero-Trust Enterprise AI &amp; Ingestion.</p>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

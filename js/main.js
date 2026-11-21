@@ -55,7 +55,7 @@ function initThemeToggle() {
 const ARCH_DETAILS = {
   sources: {
     title: "Content Sources (Repository Connectors)",
-    desc: "Pluggable connectors that authenticate and scan or receive enterprise data streams (Hyland Content Innovation Cloud via HXP REST & OAuth2, Microsoft SharePoint Online via Microsoft Graph v1.0, M-Files via MFWS REST & VAF, Hyland OpenArch via paged HXQL, IBM FileNet P8 via Content Services GraphQL/CSGQL, OpenText Documentum via REST Services & DQL, Zammad Helpdesk & Knowledge Base via REST API v1, gRPC Push Streaming over HTTP/2 & Protobuf v3, Doxis 4 ECM, Relational Databases via JDBC, OASIS CMIS repositories, Amazon S3, local File Systems, Apache Iceberg tables, Alfresco ACS, Alfresco Process Services (APS), Flowable BPMN, Camunda BPMN, Web Crawler on Java 25 Virtual Threads with SSRF Guard, and Apache StormCrawler). Reads content streams, custom columns, relational records, support tickets & KB answers, process variables, workflow attachments, and extracts native Zero-Trust Access Control Lists (ACLs) incrementally."
+    desc: "Pluggable connectors that authenticate and scan or receive enterprise data streams (Hyland Content Innovation Cloud via HXP REST & OAuth2, Microsoft SharePoint Online via Microsoft Graph v1.0, Google Drive & Shared Drives via Drive REST API v3 with pure RS256 Service Account auth, M-Files via MFWS REST & VAF, Hyland OpenArch via paged HXQL, IBM FileNet P8 via Content Services GraphQL/CSGQL, OpenText Documentum via REST Services & DQL, Zammad Helpdesk & Knowledge Base via REST API v1, gRPC Push Streaming over HTTP/2 & Protobuf v3, Doxis 4 ECM, Relational Databases via JDBC, OASIS CMIS repositories, Amazon S3, local File Systems, Apache Iceberg tables, Alfresco ACS, Alfresco Process Services (APS), Flowable BPMN, Camunda BPMN, Web Crawler on Java 25 Virtual Threads with SSRF Guard, and Apache StormCrawler). Reads content streams, Workspace HTML/text exports, custom columns, relational records, support tickets & KB answers, process variables, workflow attachments, and extracts native Zero-Trust Access Control Lists (ACLs) incrementally."
   },
   core: {
     title: "Ingestion Core Engine (oc-core) & Governance Gate",
@@ -226,6 +226,20 @@ const SIMULATOR_DATA = {
       tika: "IngestionConsumer retrieved claim-check streams. Parsed public/internal ticket threads, binary attachments (saml-trace.log, internal-runbook.txt), and localized KB HTML via Apache Tika 4 PipesForkParser, preserving zammad.* metadata, and published ChunkMessages to 'opencrawling-chunks'.",
       ollama: "EmbeddingConsumer consumed Zammad ticket, attachment, and KB chunks. Dispatched batches to Ollama (mxbai-embed-large) generating 1024-dimension vectors stamped with isolated group, customer, shared-org, and KB-role ACLs; published to 'opencrawling-embedded'.",
       vector: "VectorStoreWriterConsumer persisted Zammad embeddings and Zero-Trust ACL SIDs into the vector destination; purged archived KB and removed internal-note DELETE tombstones so MCP Zero-Trust queries strictly isolate internal agent notes from customers."
+    }
+  },
+  googledrive: {
+    files: [
+      { name: "googledrive://drives/0AO_SUPPORT/files/doc-reset (Password Reset Procedure.html) [Google Doc -> HTML Export]", size: "24.8 KB", acls: ["user:alice@example.com:write", "group:support@example.com:read"] },
+      { name: "googledrive://drives/0AO_SUPPORT/files/pdf-manual (Hardware_Manual.pdf) [Binary ?alt=media + domain ACL]", size: "2.6 MB", acls: ["user:alice@example.com:read", "group:domain:example.com:read"] },
+      { name: "googledrive://drives/0AO_SUPPORT/files/doc-archived-note (Legacy_Runbook.txt) [Cascading Folder Trash DELETE Tombstone]", size: "0 B", acls: ["user:alice@example.com:read"] }
+    ],
+    logs: {
+      scan: "GoogleDriveRepositoryConnector triggered. Signed Service Account RS256 JWT (pure java.security, scope=drive.readonly, no Domain-Wide Delegation) and exchanged at https://oauth2.googleapis.com/token. Loaded Changes API startPageToken='100' from shared JDBC ControlPlaneStore (oc_setting) and called GET /drive/v3/changes?supportsAllDrives=true&includeItemsFromAllDrives=true&driveId=0AO_SUPPORT...",
+      claimCheck: "Crawler processed Drive items on Java 25 Virtual Threads. Exported Google Docs as text/html (preserving headings) and Slides as text/plain via /export, excluded Sheets/Forms by default, skipped unchanged files via composite versionKey, recorded 100 MB Firmware_Archive_Huge.pdf as SKIPPED (errorCode=TOO_LARGE) in JobLedgerAccumulator, mapped fail-closed Drive permissions via GoogleDriveSecurityMapper (ignoring anyone-link by default), spooled bytes to TempFileInputStream, persisted newStartPageToken='104' in oc_setting, and published OIS UPSERT & cascading folder DELETE tombstones to 'opencrawling-ingestion'.",
+      tika: "IngestionConsumer retrieved claim-check streams. Parsed HTML Google Doc exports, Slides plain text, and PDF binaries via Apache Tika 4 PipesForkParser, preserving webViewLink, folder breadcrumbs, and googledrive_prop_* metadata, and published ChunkMessages to 'opencrawling-chunks'.",
+      ollama: "EmbeddingConsumer consumed Google Drive chunks. Dispatched batches to Ollama (mxbai-embed-large) generating 1024-dimension vectors stamped with user emails, Google Group emails, and domain:example.com principals; published to 'opencrawling-embedded'.",
+      vector: "VectorStoreWriterConsumer persisted Google Drive embeddings, webViewLink citations, and fail-closed Zero-Trust ACLs into the vector destination; purged cascading folder trash tombstone (doc-archived-note) from the index."
     }
   },
   'grpc-push': {

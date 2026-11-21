@@ -397,7 +397,7 @@
           <g class="node-group" data-node="sources">
             <rect x="10" y="75" width="275" height="310" rx="12" class="node-bg" />
             <text x="148" y="97" class="node-title">Content Sources</text>
-            <text x="148" y="112" class="node-desc" style="fill:#A5B4FC; font-weight:600;">19 Repository Connectors</text>
+            <text x="148" y="112" class="node-desc" style="fill:#A5B4FC; font-weight:600;">20 Repository Connectors</text>
             <line x1="22" y1="120" x2="273" y2="120" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
             
             <!-- Column 1: Cloud & ECM -->
@@ -405,13 +405,14 @@
             <text x="22" y="153" class="node-sub">☁️ Hyland CIC</text>
             <text x="22" y="171" class="node-sub">🟣 OpenArch</text>
             <text x="22" y="189" class="node-sub">🌐 SharePoint</text>
-            <text x="22" y="207" class="node-sub">🗂️ M-Files Vault</text>
-            <text x="22" y="225" class="node-sub">🏢 IBM FileNet</text>
-            <text x="22" y="243" class="node-sub">📄 Documentum</text>
-            <text x="22" y="261" class="node-sub">📂 Alfresco ACS</text>
-            <text x="22" y="279" class="node-sub">🏛️ Doxis 4 ECM</text>
-            <text x="22" y="297" class="node-sub">📑 OASIS CMIS</text>
-            <text x="22" y="315" class="node-sub">🎫 Zammad ITSM</text>
+            <text x="22" y="207" class="node-sub">🟢 Google Drive</text>
+            <text x="22" y="225" class="node-sub">🗂️ M-Files Vault</text>
+            <text x="22" y="243" class="node-sub">🏢 IBM FileNet</text>
+            <text x="22" y="261" class="node-sub">📄 Documentum</text>
+            <text x="22" y="279" class="node-sub">📂 Alfresco ACS</text>
+            <text x="22" y="297" class="node-sub">🏛️ Doxis 4 ECM</text>
+            <text x="22" y="315" class="node-sub">📑 OASIS CMIS</text>
+            <text x="22" y="333" class="node-sub">🎫 Zammad ITSM</text>
 
             <!-- Column 2: Data & Workflows -->
             <text x="148" y="136" class="node-category-header">DATA &amp; BPMN</text>
@@ -677,6 +678,7 @@
           <label for="sim-source">1. Select Content Source</label>
           <select id="sim-source">
             <option value="sharepoint" selected>Microsoft SharePoint Online (Microsoft Graph v1.0)</option>
+            <option value="googledrive">Google Drive &amp; Shared Drives (Drive REST API v3)</option>
             <option value="mfiles">M-Files Vault (MFWS REST &amp; VAF)</option>
             <option value="hyland-cic">Hyland Content Innovation Cloud (HXP Content REST API &amp; OAuth2)</option>
             <option value="openarch">Hyland OpenArch (HXQL &amp; Federated Repository)</option>
@@ -939,7 +941,7 @@ public class SampleRepositoryConnector implements RepositoryConnector {
     <div class="standard-container glass">
       <div class="standard-text-content">
         <h3>The Ingestion &amp; Migration Manifesto</h3>
-        <p>Enterprise data pipelines suffer from proprietary lock-in, unredacted PII in embeddings, and access-control leaks. The <strong>OIS specification</strong> standardizes streaming document payloads and persistent <strong>Cloud/Lakehouse Sidecar Envelopes (<code>&lt;key&gt;.ois.json</code>)</strong> with <code>SHA-256</code> integrity—now featuring normative <strong><code>FAIL_CLOSED</code> Security &amp; ReBAC tuples</strong>, in-flight <strong>Pre-Embedding PII Governance (<code>ALLOW</code>, <code>REDACT</code>, <code>DROP</code>)</strong>, <strong>Agentic Job Triggers</strong> with <strong>OAuth 2.0 RFC 8693 Delegated Provenance (<code>onBehalfOf</code> / <code>actorAgent</code>)</strong>, real-time <strong>BPMN 2.0 Transition Events</strong>, and <strong>UPSERT &amp; DELETE tombstones</strong> across <strong>SharePoint Online</strong>, <strong>M-Files</strong>, <strong>Documentum</strong>, <strong>Zammad ITSM &amp; KB</strong>, <strong>Hyland OpenArch</strong>, <strong>Doxis</strong>, <strong>CMIS</strong>, and <strong>Apache Ozone / S3</strong>.</p>
+        <p>Enterprise data pipelines suffer from proprietary lock-in, unredacted PII in embeddings, and access-control leaks. The <strong>OIS specification</strong> standardizes streaming document payloads and persistent <strong>Cloud/Lakehouse Sidecar Envelopes (<code>&lt;key&gt;.ois.json</code>)</strong> with <code>SHA-256</code> integrity—now featuring normative <strong><code>FAIL_CLOSED</code> Security &amp; ReBAC tuples</strong>, in-flight <strong>Pre-Embedding PII Governance (<code>ALLOW</code>, <code>REDACT</code>, <code>DROP</code>)</strong>, <strong>Agentic Job Triggers</strong> with <strong>OAuth 2.0 RFC 8693 Delegated Provenance (<code>onBehalfOf</code> / <code>actorAgent</code>)</strong>, real-time <strong>BPMN 2.0 Transition Events</strong>, and <strong>UPSERT &amp; DELETE tombstones</strong> across <strong>SharePoint Online</strong>, <strong>Google Drive &amp; Shared Drives</strong>, <strong>M-Files</strong>, <strong>Documentum</strong>, <strong>Zammad ITSM &amp; KB</strong>, <strong>Hyland OpenArch</strong>, <strong>Doxis</strong>, <strong>CMIS</strong>, and <strong>Apache Ozone / S3</strong>.</p>
         
         <div class="standard-badges">
           <span class="std-badge">🔒 Fail-Closed ACL &amp; ReBAC</span>
@@ -949,6 +951,7 @@ public class SampleRepositoryConnector implements RepositoryConnector {
           <span class="std-badge">⚡ BPMN Real-Time Events</span>
           <span class="std-badge">🗑️ Tombstones &amp; Deletion</span>
           <span class="std-badge">🌐 SharePoint, M-Files &amp; Documentum</span>
+          <span class="std-badge">🟢 Google Drive &amp; Shared Drives</span>
           <span class="std-badge">🎫 Zammad ITSM &amp; KB</span>
           <span class="std-badge">🟣 Hyland OpenArch &amp; Doxis</span>
           <span class="std-badge">🏛️ OASIS TC Proposal</span>
@@ -969,6 +972,7 @@ public class SampleRepositoryConnector implements RepositoryConnector {
               <button class="schema-tab-btn" data-schema="sidecar">Cloud Sidecar (.ois.json)</button>
               <button class="schema-tab-btn" data-schema="agenticJob">Agentic Job</button>
               <button class="schema-tab-btn" data-schema="sharepoint">SharePoint Online</button>
+              <button type="button" class="schema-tab-btn" data-schema="googledrive">Google Drive</button>
               <button class="schema-tab-btn" data-schema="mfiles">M-Files</button>
               <button class="schema-tab-btn" data-schema="documentum">Documentum</button>
               <button type="button" class="schema-tab-btn" data-schema="zammad">Zammad ITSM</button>
@@ -1003,6 +1007,21 @@ public class SampleRepositoryConnector implements RepositoryConnector {
     </div>
 
     <div class="blog-grid">
+      <article class="blog-card glass">
+        <div class="blog-card-meta">
+          <span class="blog-badge badge-new" style="background: linear-gradient(135deg, #2563EB, #10B981); color: #FFFFFF;">Connector Release</span>
+          <span class="blog-date">November 21, 2026</span>
+          <span class="blog-read-time">9 min read</span>
+        </div>
+        <h3 class="blog-card-title"><a href="blog/introducing-googledrive-repository-connector.html">Zero-SDK Google Workspace RAG, Multi-Replica Changes API &amp; Fail-Closed ACLs: Announcing the Google Drive Repository Connector</a></h3>
+        <p class="blog-excerpt">
+          Discover OpenCrawling's native Google Drive &amp; Shared Drives Repository Connector (<strong>oc-googledrive-repository-connector</strong>). Built on Java 25 <code>HttpClient</code> and pure <code>RS256</code> JWT signing with zero external Google SDK dependencies, it exports Google Docs as HTML and Slides as plain text, excludes Sheets/Forms by default, reports oversized files explicitly as <code>TOO_LARGE</code>, persists Changes API cursors in the shared JDBC <code>ControlPlaneStore</code>, enforces fail-closed Zero-Trust ACLs, and ships with a 9-step decoupled E2E suite.
+        </p>
+        <div class="blog-card-footer">
+          <a href="blog/introducing-googledrive-repository-connector.html" class="card-link">Read Article: Google Drive Connector &rarr;</a>
+        </div>
+      </article>
+
       <article class="blog-card glass">
         <div class="blog-card-meta">
           <span class="blog-badge badge-new" style="background: linear-gradient(135deg, #D97706, #F49B1B); color: #0B0F19;">Connector Release</span>
@@ -2071,6 +2090,40 @@ public class SampleRepositoryConnector implements RepositoryConnector {
     "inheritanceEnabled": true,
     "permissions": [
       { "identity": "zammad-group-Tier-2-Identity-Security", "identityType": "group", "access": "read" }
+    ]
+  }
+}`
+        },
+        googledrive: {
+          file: 'googledrive-ois-document.json',
+          code: `{
+  "id": "googledrive://drives/0AO_SUPPORT/files/doc-reset",
+  "action": "UPSERT",
+  "source": {
+    "type": "googledrive",
+    "instance": "https://www.googleapis.com/drive/v3"
+  },
+  "content": {
+    "mimeType": "text/html",
+    "claimCheckKey": "ofs://s3v/claims/gdrive-doc-reset.html"
+  },
+  "metadata": {
+    "title": "Password Reset Procedure",
+    "url": "https://docs.google.com/document/d/doc-reset/edit",
+    "googledrive.webViewLink": "https://docs.google.com/document/d/doc-reset/edit",
+    "googledrive.breadcrumbs": "Support Knowledge Base > Procedures",
+    "googledrive.originalMimeType": "application/vnd.google-apps.document",
+    "googledrive.versionKey": "v:14",
+    "googledrive_prop_department": "Support",
+    "googledrive_prop_classification": "Internal"
+  },
+  "security": {
+    "evaluationPolicy": "FAIL_CLOSED",
+    "inheritanceEnabled": false,
+    "permissions": [
+      { "identity": "alice@example.com", "identityType": "user", "access": "write" },
+      { "identity": "support@example.com", "identityType": "group", "access": "read" },
+      { "identity": "domain:example.com", "identityType": "group", "access": "read" }
     ]
   }
 }`
