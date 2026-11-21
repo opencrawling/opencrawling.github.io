@@ -397,34 +397,35 @@
           <g class="node-group" data-node="sources">
             <rect x="10" y="75" width="275" height="310" rx="12" class="node-bg" />
             <text x="148" y="97" class="node-title">Content Sources</text>
-            <text x="148" y="112" class="node-desc" style="fill:#A5B4FC; font-weight:600;">20 Repository Connectors</text>
+            <text x="148" y="112" class="node-desc" style="fill:#A5B4FC; font-weight:600;">21 Repository Connectors</text>
             <line x1="22" y1="120" x2="273" y2="120" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
             
             <!-- Column 1: Cloud & ECM -->
             <text x="22" y="136" class="node-category-header">CLOUD &amp; ECM</text>
-            <text x="22" y="153" class="node-sub">☁️ Hyland CIC</text>
-            <text x="22" y="171" class="node-sub">🟣 OpenArch</text>
-            <text x="22" y="189" class="node-sub">🌐 SharePoint</text>
-            <text x="22" y="207" class="node-sub">🟢 Google Drive</text>
-            <text x="22" y="225" class="node-sub">🗂️ M-Files Vault</text>
-            <text x="22" y="243" class="node-sub">🏢 IBM FileNet</text>
-            <text x="22" y="261" class="node-sub">📄 Documentum</text>
+            <text x="22" y="151" class="node-sub">☁️ Hyland CIC</text>
+            <text x="22" y="167" class="node-sub">🟣 OpenArch</text>
+            <text x="22" y="183" class="node-sub">🌐 SharePoint</text>
+            <text x="22" y="199" class="node-sub">🟢 Google Drive</text>
+            <text x="22" y="215" class="node-sub">📘 Confluence</text>
+            <text x="22" y="231" class="node-sub">🗂️ M-Files Vault</text>
+            <text x="22" y="247" class="node-sub">🏢 IBM FileNet</text>
+            <text x="22" y="263" class="node-sub">📄 Documentum</text>
             <text x="22" y="279" class="node-sub">📂 Alfresco ACS</text>
-            <text x="22" y="297" class="node-sub">🏛️ Doxis 4 ECM</text>
-            <text x="22" y="315" class="node-sub">📑 OASIS CMIS</text>
-            <text x="22" y="333" class="node-sub">🎫 Zammad ITSM</text>
+            <text x="22" y="295" class="node-sub">🏛️ Doxis 4 ECM</text>
+            <text x="22" y="311" class="node-sub">📑 OASIS CMIS</text>
+            <text x="22" y="327" class="node-sub">🎫 Zammad ITSM</text>
 
             <!-- Column 2: Data & Workflows -->
             <text x="148" y="136" class="node-category-header">DATA &amp; BPMN</text>
-            <text x="148" y="153" class="node-sub">🗄️ Relational JDBC</text>
-            <text x="148" y="171" class="node-sub">🧊 Apache Iceberg</text>
-            <text x="148" y="189" class="node-sub">📡 gRPC Push</text>
-            <text x="148" y="207" class="node-sub">📁 File System</text>
-            <text x="148" y="225" class="node-sub">🔄 Flowable BPMN</text>
-            <text x="148" y="243" class="node-sub">⚡ Camunda BPMN</text>
-            <text x="148" y="261" class="node-sub">💼 Alfresco APS</text>
-            <text x="148" y="279" class="node-sub">🕸️ Web Crawler</text>
-            <text x="148" y="297" class="node-sub">🕷️ StormCrawler</text>
+            <text x="148" y="151" class="node-sub">🗄️ Relational JDBC</text>
+            <text x="148" y="167" class="node-sub">🧊 Apache Iceberg</text>
+            <text x="148" y="183" class="node-sub">📡 gRPC Push</text>
+            <text x="148" y="199" class="node-sub">📁 File System</text>
+            <text x="148" y="215" class="node-sub">🔄 Flowable BPMN</text>
+            <text x="148" y="231" class="node-sub">⚡ Camunda BPMN</text>
+            <text x="148" y="247" class="node-sub">💼 Alfresco APS</text>
+            <text x="148" y="263" class="node-sub">🕸️ Web Crawler</text>
+            <text x="148" y="279" class="node-sub">🕷️ StormCrawler</text>
 
             <!-- Bottom feature pill -->
             <rect x="42" y="348" width="210" height="24" rx="12" fill="rgba(124,58,237,0.12)" stroke="rgba(168,85,247,0.3)" />
@@ -679,6 +680,7 @@
           <select id="sim-source">
             <option value="sharepoint" selected>Microsoft SharePoint Online (Microsoft Graph v1.0)</option>
             <option value="googledrive">Google Drive &amp; Shared Drives (Drive REST API v3)</option>
+            <option value="confluence">Atlassian Confluence (Cloud v2 &amp; Data Center v1)</option>
             <option value="mfiles">M-Files Vault (MFWS REST &amp; VAF)</option>
             <option value="hyland-cic">Hyland Content Innovation Cloud (HXP Content REST API &amp; OAuth2)</option>
             <option value="openarch">Hyland OpenArch (HXQL &amp; Federated Repository)</option>
@@ -941,7 +943,7 @@ public class SampleRepositoryConnector implements RepositoryConnector {
     <div class="standard-container glass">
       <div class="standard-text-content">
         <h3>The Ingestion &amp; Migration Manifesto</h3>
-        <p>Enterprise data pipelines suffer from proprietary lock-in, unredacted PII in embeddings, and access-control leaks. The <strong>OIS specification</strong> standardizes streaming document payloads and persistent <strong>Cloud/Lakehouse Sidecar Envelopes (<code>&lt;key&gt;.ois.json</code>)</strong> with <code>SHA-256</code> integrity—now featuring normative <strong><code>FAIL_CLOSED</code> Security &amp; ReBAC tuples</strong>, in-flight <strong>Pre-Embedding PII Governance (<code>ALLOW</code>, <code>REDACT</code>, <code>DROP</code>)</strong>, <strong>Agentic Job Triggers</strong> with <strong>OAuth 2.0 RFC 8693 Delegated Provenance (<code>onBehalfOf</code> / <code>actorAgent</code>)</strong>, real-time <strong>BPMN 2.0 Transition Events</strong>, and <strong>UPSERT &amp; DELETE tombstones</strong> across <strong>SharePoint Online</strong>, <strong>Google Drive &amp; Shared Drives</strong>, <strong>M-Files</strong>, <strong>Documentum</strong>, <strong>Zammad ITSM &amp; KB</strong>, <strong>Hyland OpenArch</strong>, <strong>Doxis</strong>, <strong>CMIS</strong>, and <strong>Apache Ozone / S3</strong>.</p>
+        <p>Enterprise data pipelines suffer from proprietary lock-in, unredacted PII in embeddings, and access-control leaks. The <strong>OIS specification</strong> standardizes streaming document payloads and persistent <strong>Cloud/Lakehouse Sidecar Envelopes (<code>&lt;key&gt;.ois.json</code>)</strong> with <code>SHA-256</code> integrity—now featuring normative <strong><code>FAIL_CLOSED</code> Security &amp; ReBAC tuples</strong>, in-flight <strong>Pre-Embedding PII Governance (<code>ALLOW</code>, <code>REDACT</code>, <code>DROP</code>)</strong>, <strong>Agentic Job Triggers</strong> with <strong>OAuth 2.0 RFC 8693 Delegated Provenance (<code>onBehalfOf</code> / <code>actorAgent</code>)</strong>, real-time <strong>BPMN 2.0 Transition Events</strong>, and <strong>UPSERT &amp; DELETE tombstones</strong> across <strong>SharePoint Online</strong>, <strong>Google Drive &amp; Shared Drives</strong>, <strong>Atlassian Confluence (Cloud &amp; Data Center)</strong>, <strong>M-Files</strong>, <strong>Documentum</strong>, <strong>Zammad ITSM &amp; KB</strong>, <strong>Hyland OpenArch</strong>, <strong>Doxis</strong>, <strong>CMIS</strong>, and <strong>Apache Ozone / S3</strong>.</p>
         
         <div class="standard-badges">
           <span class="std-badge">🔒 Fail-Closed ACL &amp; ReBAC</span>
@@ -952,6 +954,7 @@ public class SampleRepositoryConnector implements RepositoryConnector {
           <span class="std-badge">🗑️ Tombstones &amp; Deletion</span>
           <span class="std-badge">🌐 SharePoint, M-Files &amp; Documentum</span>
           <span class="std-badge">🟢 Google Drive &amp; Shared Drives</span>
+          <span class="std-badge">📘 Atlassian Confluence (Cloud &amp; DC)</span>
           <span class="std-badge">🎫 Zammad ITSM &amp; KB</span>
           <span class="std-badge">🟣 Hyland OpenArch &amp; Doxis</span>
           <span class="std-badge">🏛️ OASIS TC Proposal</span>
@@ -973,6 +976,7 @@ public class SampleRepositoryConnector implements RepositoryConnector {
               <button class="schema-tab-btn" data-schema="agenticJob">Agentic Job</button>
               <button class="schema-tab-btn" data-schema="sharepoint">SharePoint Online</button>
               <button type="button" class="schema-tab-btn" data-schema="googledrive">Google Drive</button>
+              <button type="button" class="schema-tab-btn" data-schema="confluence">Confluence</button>
               <button class="schema-tab-btn" data-schema="mfiles">M-Files</button>
               <button class="schema-tab-btn" data-schema="documentum">Documentum</button>
               <button type="button" class="schema-tab-btn" data-schema="zammad">Zammad ITSM</button>
@@ -1007,6 +1011,21 @@ public class SampleRepositoryConnector implements RepositoryConnector {
     </div>
 
     <div class="blog-grid">
+      <article class="blog-card glass">
+        <div class="blog-card-meta">
+          <span class="blog-badge badge-new" style="background: linear-gradient(135deg, #0052CC, #0EA5E9); color: #FFFFFF;">Connector Release</span>
+          <span class="blog-date">November 22, 2026</span>
+          <span class="blog-read-time">10 min read</span>
+        </div>
+        <h3 class="blog-card-title"><a href="blog/introducing-confluence-repository-connector.html">Zero-SDK Confluence Cloud &amp; Data Center RAG, Structure-Aware Macros &amp; Fail-Closed ACLs: Announcing the Confluence Repository Connector</a></h3>
+        <p class="blog-excerpt">
+          Discover OpenCrawling's native Atlassian Confluence Repository Connector (<strong>oc-confluence-repository-connector</strong>) supporting both Cloud REST API v2+v1 and Data Center REST API v1. Built on Java 25 <code>HttpClient</code> with zero Atlassian SDKs, it converts Storage XHTML macros into clean semantic HTML5, indexes coupled PDF/Office attachments with cross-origin CDN auth stripping and cascading <code>DELETE</code> tombstones, persists CQL delta cursors in the shared JDBC <code>ControlPlaneStore</code>, reports oversized binaries as <code>TOO_LARGE</code>, and enforces fail-closed Space &cap; ancestor <code>read</code> ACLs.
+        </p>
+        <div class="blog-card-footer">
+          <a href="blog/introducing-confluence-repository-connector.html" class="card-link">Read Article: Confluence Connector &rarr;</a>
+        </div>
+      </article>
+
       <article class="blog-card glass">
         <div class="blog-card-meta">
           <span class="blog-badge badge-new" style="background: linear-gradient(135deg, #2563EB, #10B981); color: #FFFFFF;">Connector Release</span>
@@ -2124,6 +2143,41 @@ public class SampleRepositoryConnector implements RepositoryConnector {
       { "identity": "alice@example.com", "identityType": "user", "access": "write" },
       { "identity": "support@example.com", "identityType": "group", "access": "read" },
       { "identity": "domain:example.com", "identityType": "group", "access": "read" }
+    ]
+  }
+}`
+        },
+        confluence: {
+          file: 'confluence-ois-document.json',
+          code: `{
+  "id": "confluence://acme.atlassian.net/spaces/ENG/pages/100",
+  "action": "UPSERT",
+  "source": {
+    "type": "confluence",
+    "instance": "https://acme.atlassian.net/wiki"
+  },
+  "content": {
+    "mimeType": "text/html",
+    "claimCheckKey": "ofs://s3v/claims/confluence-eng-100.html"
+  },
+  "metadata": {
+    "title": "Architecture Root",
+    "url": "https://acme.atlassian.net/wiki/spaces/ENG/pages/100",
+    "confluence.webUrl": "https://acme.atlassian.net/wiki/spaces/ENG/pages/100",
+    "confluence.breadcrumbs": "Engineering",
+    "tags": ["kb", "architecture"],
+    "confluence.spaceKey": "ENG",
+    "confluence.contentType": "page",
+    "confluence.versionKey": "v:1",
+    "confluence_prop_owner": "platform-team"
+  },
+  "security": {
+    "evaluationPolicy": "FAIL_CLOSED",
+    "inheritanceEnabled": false,
+    "permissions": [
+      { "identity": "alice@example.com", "identityType": "user", "access": "read" },
+      { "identity": "engineering", "identityType": "group", "access": "read" },
+      { "identity": "security", "identityType": "group", "access": "read" }
     ]
   }
 }`

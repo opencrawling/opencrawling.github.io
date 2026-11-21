@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zero-SDK Confluence Cloud &amp; Data Center RAG, Structure-Aware Macros &amp; Fail-Closed ACLs: Announcing the Confluence Repository Connector</title>
+  <meta name="description" content="Discover OpenCrawling's native Atlassian Confluence Repository Connector (oc-confluence-repository-connector) for Confluence Cloud REST API v2+v1 and Data Center v1. Built on Java 25 HttpClient with zero Atlassian SDKs, structure-preserving Storage XHTML macro conversion, coupled attachments with cross-origin auth stripping, multi-replica CQL delta state, explicit TOO_LARGE reporting, and fail-closed Space + inherited page read ACLs.">
+  <meta name="keywords" content="atlassian confluence, confluence cloud rest api v2, confluence data center rest api v1, confluence rag, oc-confluence-repository-connector, storage format xhtml, cql incremental sync, zero-trust acls, controlplanestore, java 25 virtual threads, open ingestion standard, enterprise rag, model context protocol">
+  <meta name="author" content="OpenCrawling Core Team">
+  <link rel="canonical" href="https://opencrawling.org/blog/introducing-confluence-repository-connector.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://opencrawling.org/blog/introducing-confluence-repository-connector.html">
+  <meta property="og:title" content="Zero-SDK Confluence Cloud &amp; Data Center RAG, Structure-Aware Macros &amp; Fail-Closed ACLs: Announcing the Confluence Repository Connector">
+  <meta property="og:description" content="Discover OpenCrawling's native Atlassian Confluence Repository Connector for Cloud v2+v1 and Data Center v1. Zero Atlassian SDKs, Storage XHTML macro hygiene, coupled attachments with cross-origin CDN auth stripping, multi-replica CQL sync, TOO_LARGE auditing, and fail-closed Zero-Trust ACLs.">
+  <meta property="og:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://opencrawling.org/blog/introducing-confluence-repository-connector.html">
+  <meta property="twitter:title" content="Zero-SDK Confluence Cloud &amp; Data Center RAG, Structure-Aware Macros &amp; Fail-Closed ACLs: Announcing the Confluence Repository Connector">
+  <meta property="twitter:description" content="Discover OpenCrawling's native Atlassian Confluence Repository Connector for Cloud v2+v1 and Data Center v1. Zero Atlassian SDKs, Storage XHTML macro hygiene, coupled attachments with cross-origin CDN auth stripping, multi-replica CQL sync, TOO_LARGE auditing, and fail-closed Zero-Trust ACLs.">
+  <meta property="twitter:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338BDF8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20'/%3E%3Cpath d='M8 7h8'/%3E%3Cpath d='M8 11h6'/%3E%3C/svg%3E">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Zero-SDK Confluence Cloud & Data Center RAG, Structure-Aware Macros & Fail-Closed ACLs: Announcing the Confluence Repository Connector",
+    "description": "Discover OpenCrawling's native Atlassian Confluence Repository Connector (oc-confluence-repository-connector) for Confluence Cloud REST API v2+v1 and Data Center v1. Built on Java 25 HttpClient with zero Atlassian SDKs, structure-preserving Storage XHTML macro conversion, coupled attachments with cross-origin auth stripping, multi-replica CQL delta state, explicit TOO_LARGE reporting, and fail-closed Space + inherited page read ACLs.",
+    "datePublished": "2026-11-22",
+    "author": { "@type": "Organization", "name": "OpenCrawling Core Team" },
+    "publisher": { "@type": "Organization", "name": "OpenCrawling", "logo": { "@type": "ImageObject", "url": "https://opencrawling.org/assets/logo-without-text-200px.png" } },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://opencrawling.org/blog/introducing-confluence-repository-connector.html" }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+    .skip-link:focus-visible {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 2000;
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      background: #0F172A;
+      color: #7DD3FC;
+      border: 2px solid #38BDF8;
+      text-decoration: none;
+      font-weight: 600;
+      outline: 3px solid #38BDF8;
+      outline-offset: 2px;
+    }
+    .blog-article-wrapper { max-width: 840px; margin: 0 auto; padding: 6rem 2rem 4rem; }
+    .blog-hero { margin-bottom: 3rem; }
+    .blog-meta { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .blog-category-badge { font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.9rem; border-radius: 99px; background: linear-gradient(135deg, #0052CC, #0EA5E9); color: #FFFFFF; letter-spacing: 0.05em; text-transform: uppercase; }
+    .blog-meta-date, .blog-meta-read { font-size: 0.85rem; color: var(--text-muted); }
+    .blog-article-title { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; line-height: 1.15; background: linear-gradient(135deg, #F8FAFC, #93C5FD, #38BDF8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1.5rem; }
+    .blog-article-title:focus-visible { outline: 3px solid #38BDF8; outline-offset: 6px; border-radius: 6px; }
+    .blog-article-lead { font-size: 1.15rem; line-height: 1.8; color: var(--text-secondary); border-left: 3px solid #0EA5E9; padding-left: 1.25rem; margin-bottom: 2.5rem; }
+    .blog-divider { border: none; border-top: 1px solid rgba(255,255,255,0.07); margin: 2.5rem 0; }
+    .blog-article-body h2 { font-size: 1.6rem; font-weight: 700; color: #F1F5F9; margin-top: 2.5rem; margin-bottom: 1rem; }
+    .blog-article-body h2 .section-num { color: #38BDF8; font-size: 1rem; }
+    .blog-article-body h3 { font-size: 1.15rem; font-weight: 600; color: #93C5FD; margin-top: 1.8rem; margin-bottom: 0.75rem; }
+    .blog-article-body p { font-size: 1rem; line-height: 1.85; color: var(--text-secondary); margin-bottom: 1.25rem; }
+    .blog-article-body ul, .blog-article-body ol { margin: 1rem 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.85; }
+    .blog-article-body li { margin-bottom: 0.5rem; }
+    .blog-article-body strong { color: #F1F5F9; font-weight: 600; }
+    .blog-article-body code { background: rgba(14,165,233,0.12); border: 1px solid rgba(56,189,248,0.32); border-radius: 4px; padding: 0.15em 0.45em; font-family: var(--font-mono); font-size: 0.88em; color: #BAE6FD; }
+    .blog-article-body figure { margin: 1.5rem 0 2rem; }
+    .blog-article-body figcaption { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 500; }
+    .blog-article-body pre { background: #05080E; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 1.5rem; overflow-x: auto; margin: 0; position: relative; }
+    .blog-article-body pre:focus-visible { outline: 3px solid #38BDF8; outline-offset: 3px; }
+    .blog-article-body pre code { background: transparent; border: none; padding: 0; color: #CBD5E1; font-size: 0.875rem; line-height: 1.7; }
+    .callout-box { border-radius: 10px; padding: 1.25rem 1.5rem; margin: 1.75rem 0; border-left: 3px solid; display: flex; gap: 1rem; align-items: flex-start; }
+    .callout-box.info { background: rgba(0,82,204,0.12); border-color: #2684FF; }
+    .callout-box.tip { background: rgba(14,165,233,0.1); border-color: #38BDF8; }
+    .callout-box.warning { background: rgba(245,158,11,0.08); border-color: #F59E0B; }
+    .callout-icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 0.1rem; }
+    .callout-box p { margin: 0; font-size: 0.95rem; }
+    .arch-flow-diagram { background: #080D18; border: 1px solid rgba(56,189,248,0.28); border-radius: 12px; padding: 2rem; margin: 2rem 0; text-align: center; }
+    .arch-flow-diagram .flow-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: #38BDF8; font-weight: 700; margin-bottom: 1.5rem; }
+    .flow-nodes { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+    .flow-node { background: #0F172A; border: 1.5px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.6rem 1rem; font-size: 0.8rem; color: #CBD5E1; white-space: nowrap; }
+    .flow-node.highlight { border-color: #2684FF; color: #DBEAFE; background: rgba(0,82,204,0.22); font-weight: 600; }
+    .flow-node.accent { border-color: #38BDF8; color: #BAE6FD; background: rgba(14,165,233,0.14); font-weight: 600; }
+    .flow-arrow { color: #64748B; font-size: 1rem; }
+    .highlight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 1.75rem 0 2rem; }
+    .highlight-card { background: rgba(15,23,42,0.7); border: 1px solid rgba(56,189,248,0.22); border-radius: 10px; padding: 1.25rem; }
+    .highlight-card h3 { margin-top: 0; margin-bottom: 0.45rem; font-size: 1rem; color: #7DD3FC; }
+    .highlight-card p { margin: 0; font-size: 0.9rem; line-height: 1.65; }
+    .back-link-wrapper { margin-bottom: 2.5rem; }
+    .back-link { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--text-muted); text-decoration: none; transition: color 0.2s ease; }
+    .back-link:hover, .back-link:focus-visible { color: #38BDF8; outline-offset: 4px; }
+    .article-cta { background: rgba(14,165,233,0.07); border: 1px solid rgba(56,189,248,0.3); border-radius: 12px; padding: 2rem; margin-top: 3rem; text-align: center; }
+    .article-cta h2 { font-size: 1.35rem; font-weight: 700; color: #7DD3FC; margin-top: 0; margin-bottom: 0.75rem; }
+    .article-cta p { color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    /* Responsive Accessible Tables (Container Query Card Stack + Keyboard Scroll Region) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      margin: 1.5rem 0 2rem;
+      border-radius: 10px;
+    }
+    .table-wrapper:focus-visible {
+      outline: 3px solid #38BDF8;
+      outline-offset: 3px;
+    }
+    .config-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.875rem;
+    }
+    .config-table caption {
+      text-align: left;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+      font-weight: 500;
+    }
+    .config-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+    }
+    .config-table thead th {
+      background: #0F1C33;
+      color: #7DD3FC;
+      font-weight: 600;
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(56,189,248,0.3);
+    }
+    .config-table td, .config-table tbody th {
+      padding: 0.65rem 1rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      vertical-align: top;
+      text-align: left;
+      font-weight: 400;
+    }
+    .config-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      color: #F1F5F9;
+      font-weight: 600;
+      background: #0B1120;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .config-table td code { font-size: 0.82em; }
+    .config-table tr:last-child td, .config-table tr:last-child th { border-bottom: none; }
+
+    .api-matrix-table {
+      --label-2: "Confluence Cloud (v2 + v1)";
+      --label-3: "Confluence Data Center (v1)";
+    }
+    .acl-matrix-table {
+      --label-2: "OIS Security Principal";
+      --label-3: "Zero-Trust Guarantee";
+    }
+
+    @container (width < 600px) {
+      .config-table, .config-table thead, .config-table tbody, .config-table tr, .config-table th, .config-table td {
+        display: block;
+      }
+      .config-table thead {
+        display: none;
+      }
+      .config-table tr {
+        margin-block-end: 1rem;
+        border: 1px solid rgba(56,189,248,0.25);
+        border-radius: 10px;
+        overflow: hidden;
+        background: rgba(15,23,42,0.55);
+      }
+      .config-table tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: #0F1C33;
+        border-bottom: 1px solid rgba(56,189,248,0.22);
+      }
+      .config-table td:nth-child(2)::before {
+        content: var(--label-2) ": ";
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #7DD3FC;
+        margin-bottom: 0.25rem;
+      }
+      .config-table td:nth-child(3)::before {
+        content: var(--label-3) ": ";
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #7DD3FC;
+        margin-bottom: 0.25rem;
+      }
+    }
+
+    html.light .blog-article-title { background: linear-gradient(135deg, #0F172A, #0052CC, #0284C7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    html.light .blog-article-body h2, html.light .blog-article-body strong, html.light .config-table tbody th { color: #0F172A; }
+    html.light .blog-article-body h2 .section-num, html.light .article-cta h2, html.light .config-table thead th, html.light .highlight-card h3 { color: #0052CC; }
+    html.light .blog-article-body h3 { color: #0284C7; }
+    html.light .blog-article-body code { background: rgba(0,82,204,0.08); border-color: rgba(0,82,204,0.22); color: #075985; }
+    html.light .highlight-card { background: rgba(241,245,249,0.85); border-color: rgba(0,82,204,0.2); }
+    html.light .config-table thead th { background: #E0F2FE; border-bottom-color: rgba(0,82,204,0.22); }
+    html.light .config-table tbody th { background: #F8FAFC; border-bottom-color: rgba(15,23,42,0.08); }
+    html.light .config-table td { border-bottom-color: rgba(15,23,42,0.08); }
+    html.light .config-table tr { background: #FFFFFF; border-color: rgba(0,82,204,0.22); }
+    html.light .config-table td::before { color: #0052CC; }
+    @container (width < 600px) {
+      html.light .config-table tbody th { background: #E0F2FE; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#article-heading" class="skip-link visually-hidden">Skip to article content</a>
+
+  <div class="glow-bg-grid" aria-hidden="true"></div>
+  <div class="glow-blob glow-blob-1" aria-hidden="true"></div>
+  <div class="glow-blob glow-blob-2" aria-hidden="true"></div>
+
+  <!-- Header / Navigation -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="../index.html" class="brand" id="nav-brand">
+        <img src="../assets/logo-without-text-200px.png" alt="OpenCrawling" class="brand-logo" width="36" height="36">
+        <span class="brand-name">OpenCrawling</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html#features">Features</a></li>
+          <li><a href="../sdk.html">Java SDK</a></li>
+          <li><a href="../index.html#standard">Open Standard</a></li>
+          <li><a href="../index.html#getting-started">Quick Start</a></li>
+          <li><a href="../download.html">Download</a></li>
+          <li><a href="../mcp.html">MCP Server</a></li>
+          <li><a href="../observability.html">Observability</a></li>
+          <li><a href="../index.html#blog" class="active">Blog</a></li>
+          <li><a href="../comparison.html">Compare</a></li>
+          <li><a href="../deck/">Vision Deck</a></li>
+          <li><a href="../team.html">Team</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle color theme">
+          <svg class="sun-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="moon-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <a href="https://github.com/OpenCrawling/opencrawling" target="_blank" rel="noopener noreferrer" class="github-btn" id="github-link">
+          <svg class="github-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" width="18" height="18"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.35 3.12.88.01.64.01 1.25.01 1.42 0 .21-.15.47-.55.38A8.006 8.006 0 0 1 0 8c0-4.42 3.58-8 8-8z"/></svg>
+          <span>Star</span>
+        </a>
+        <button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="blog-article-wrapper">
+    <div class="back-link-wrapper">
+      <a href="../index.html#blog" class="back-link">&larr; Back to Blog Articles</a>
+    </div>
+
+    <header class="blog-hero">
+      <div class="blog-meta">
+        <span class="blog-category-badge">Connector Release</span>
+        <time class="blog-meta-date" datetime="2026-11-22">November 22, 2026</time>
+        <span class="blog-meta-read">10 min read</span>
+      </div>
+      <h1 id="article-heading" tabindex="-1" class="blog-article-title">Zero-SDK Confluence Cloud &amp; Data Center RAG, Structure-Aware Macros &amp; Fail-Closed ACLs: Announcing the Confluence Repository Connector</h1>
+      <p class="blog-article-lead">
+        Atlassian Confluence is the living institutional memory of modern engineering, security, and operations teams—spanning architecture decision records, incident playbooks, product specs, and attached PDFs. Today we are announcing OpenCrawling's native <strong>Atlassian Confluence Repository Connector</strong> (<code>oc-confluence-repository-connector</code>, issue <code>#341</code> / PR <code>#440</code>), delivering unified <strong>Confluence Cloud REST API v2+v1</strong> and <strong>Data Center REST API v1</strong> ingestion with zero external Atlassian SDK dependencies, structure-aware Storage XHTML macro hygiene, coupled binary attachments with cross-origin auth stripping, multi-replica CQL delta sync, explicit <code>TOO_LARGE</code> reporting, and fail-closed Space + inherited page <code>read</code> restriction ACLs.
+      </p>
+    </header>
+
+    <hr class="blog-divider">
+
+    <article class="blog-article-body">
+      <h2><span class="section-num">1. </span>Why Naive Confluence Loaders Break in Enterprise RAG</h2>
+      <p>
+        Confluence looks deceptively simple from a REST quickstart—until you connect a production multi-space wiki to an enterprise AI assistant. Five failure modes hit almost every off-the-shelf loader:
+      </p>
+      <ul>
+        <li><strong>Storage Format Macro Pollution:</strong> Feeding raw Confluence <code>body.storage</code> XML or HTML dumps directly into a chunker floods embeddings with navigation macros (<code>toc</code>, <code>pagetree</code>, <code>children</code>, <code>jira</code>, <code>recently-updated</code>) while mangling content-bearing macros (<code>expand</code>, <code>info</code>, <code>warning</code>, <code>panel</code>, <code>code</code>) and task lists.</li>
+        <li><strong>Silent Label &amp; Restriction Drift:</strong> Confluence does <em>not</em> bump <code>version.number</code>—and often does not update CQL <code>lastModified</code>—when an author adds an <code>archived</code> label or tightens a page's view restrictions. Pure delta crawlers silently leave restricted or archived pages exposed in the vector index.</li>
+        <li><strong>Orphaned Attachments &amp; Credential Leaks:</strong> Trashing or archiving a parent page leaves its PDF attachments searchable forever unless tombstones cascade. Worse, blindly enabling HTTP redirect following leaks your Atlassian <code>Authorization</code> header to third-party signed CDN hosts during Cloud attachment downloads.</li>
+        <li><strong>The Cloud v2 vs. Data Center v1 Split:</strong> Organizations routinely operate Confluence Data Center on-premises alongside Confluence Cloud tenants—yet Cloud deprecated v1 page/space listing in favor of <code>/api/v2</code> while keeping CQL search and page restrictions on <code>/rest/api</code>.</li>
+        <li><strong>Broken Permission Inheritance:</strong> Confluence's effective read access is the <em>intersection</em> of Space View permissions and <em>every</em> restricted ancestor in the page tree (while ignoring <code>update</code> restrictions). Flattening or skipping ancestor restrictions leaks confidential pages across teams.</li>
+      </ul>
+
+      <div class="callout-box info">
+        <span class="callout-icon" aria-hidden="true">🛡️</span>
+        <p><strong>Zero-Trust Security Built Into Every Layer:</strong> <code>ConfluenceClient</code> follows attachment redirects manually and strips the <code>Authorization</code> header whenever a redirect crosses origins (such as Confluence Cloud's signed CDN download URLs). Anonymous Space view access is ignored by default (<code>allow-anonymous-public=false</code>), and unreadable Space permissions or page restrictions always fail closed (<code>SecurityConfig.none()</code>).</p>
+      </div>
+
+      <h2><span class="section-num">2. </span>Zero-SDK Dual-Mode Java 25 Architecture (Cloud v2+v1 &amp; Data Center v1)</h2>
+      <p>
+        Built directly on Java 25's native <code>java.net.http.HttpClient</code>, Jackson 2, and <code>jsoup</code> with <strong>zero external Atlassian SDK dependencies</strong>, <code>ConfluenceClient</code> speaks both <strong>Confluence Cloud</strong> and <strong>Confluence Data Center / Server</strong> from a single connector module. Set <code>deployment-type: auto</code> to detect Cloud vs. Data Center automatically from <code>cloud-id</code>, <code>.atlassian.net</code>, or <code>api.atlassian.com</code>, or pin <code>cloud</code> / <code>data_center</code> explicitly.
+      </p>
+
+      <div class="arch-flow-diagram" role="region" aria-label="Atlassian Confluence Cloud and Data Center to OpenCrawling decoupled ingestion architecture flow">
+        <div class="flow-title">Atlassian Confluence (Cloud v2+v1 &amp; Data Center v1) &rarr; Zero-Trust Decoupled Pipeline</div>
+        <div class="flow-nodes">
+          <div class="flow-node highlight">Confluence Cloud &amp; DC<br><small>API Token / OAuth 2.0 / PAT</small></div>
+          <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+          <div class="flow-node">ConfluenceRepositoryConnector<br><small>Storage XHTML, CQL &amp; Discovery</small></div>
+          <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+          <div class="flow-node accent">ControlPlaneStore (JDBC)<br><small>Shared CQL Watermark</small></div>
+          <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+          <div class="flow-node">Kafka + Tika 4 + Embed<br><small>HTML5, PDFs &amp; TOO_LARGE Ledger</small></div>
+          <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+          <div class="flow-node highlight">Vector Store + MCP<br><small>Space &cap; Ancestor ACLs</small></div>
+        </div>
+      </div>
+
+      <div class="highlight-grid">
+        <div class="highlight-card">
+          <h3>Four Enterprise Auth Modes</h3>
+          <p>Cloud <code>api_token</code> (Basic), Cloud <code>oauth2</code> 3LO (<code>cloud-id</code> + proactive token refresh + 401 retry + clickable <code>web-base-url</code>), Data Center Bearer <code>pat</code>, and <code>basic</code> auth—all secrets masked in the API &amp; Admin UI.</p>
+        </div>
+        <div class="highlight-card">
+          <h3>Structure-Aware Macro Hygiene</h3>
+          <p><code>ConfluenceStorageConverter</code> transforms <code>body.storage</code> XHTML into clean semantic HTML5—retaining callouts, expands, tables, task lists, and code blocks while stripping <code>toc</code>, <code>pagetree</code>, and <code>jira</code> noise.</p>
+        </div>
+        <div class="highlight-card">
+          <h3>Explicit <code>TOO_LARGE</code> Auditing</h3>
+          <p>Binary attachments exceeding <code>max-attachment-size-bytes</code> (50 MB default) emit <code>opencrawling.document.status=TOO_LARGE</code>, recorded as <code>SKIPPED</code> in the execution ledger instead of failing the crawl.</p>
+        </div>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="confluence-api-caption" class="table-wrapper">
+        <table class="config-table api-matrix-table">
+          <caption id="confluence-api-caption">Dual-mode REST API endpoint routing across Confluence Cloud (v2 + v1) and Data Center (v1)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Operation</th>
+              <th scope="col">Confluence Cloud (v2 + v1)</th>
+              <th scope="col">Confluence Data Center (v1)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Spaces &amp; Permissions</th>
+              <td><code>GET /api/v2/spaces</code> &amp; <code>/spaces/{id}/permissions</code> (+ cached <code>/rest/api/group/by-id</code>)</td>
+              <td><code>GET /rest/api/space?expand=permissions</code> (inline Space permissions)</td>
+            </tr>
+            <tr>
+              <th scope="row">Pages &amp; Blog Posts</th>
+              <td><code>GET /api/v2/spaces/{id}/pages</code> &amp; <code>/blogposts</code> (<code>body-format=storage</code>)</td>
+              <td><code>GET /rest/api/space/{key}/content/page</code> &amp; <code>/rest/api/content?type=blogpost</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Labels &amp; Properties</th>
+              <td><code>GET /api/v2/pages/{id}/labels</code> &amp; <code>/properties</code></td>
+              <td>Inline <code>metadata.labels.results</code> &amp; <code>/rest/api/content/{id}/property</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>read</code> Restrictions &amp; CQL</th>
+              <td><code>GET /rest/api/content/{id}/restriction/byOperation/read</code> &amp; <code>/rest/api/content/search</code></td>
+              <td>Same v1 restriction &amp; CQL endpoints</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2><span class="section-num">3. </span>Structure-Aware Storage Format Conversion &amp; Label Scoping</h2>
+      <p>
+        Every page or blog post receives a deterministic canonical URI (<code>confluence://&lt;host&gt;/spaces/&lt;spaceKey&gt;/pages/&lt;contentId&gt;</code> or <code>/blogposts/&lt;contentId&gt;</code>) alongside clickable browser <code>url</code> / <code>confluence.webUrl</code> citations, ancestor <code>breadcrumbs</code>, custom properties (<code>confluence_prop_&lt;key&gt;</code>), and multi-value <code>tags</code> mapped from Confluence labels.
+      </p>
+      <ul>
+        <li><strong>XML-Exact <code>jsoup</code> Conversion (<code>body-format: storage</code>):</strong> <code>ConfluenceStorageConverter</code> parses Atlassian's namespaced XHTML via <code>Parser.xmlParser()</code> into clean HTML5, preserving <code>&lt;h1&gt;</code>–<code>&lt;h6&gt;</code> headings, lists, tables (including <code>colspan</code>/<code>rowspan</code>), blockquotes, <code>ac:task-list</code> checkboxes rendered as <code>[x]</code> / <code>[ ]</code>, and <code>ac:link</code> titles.</li>
+        <li><strong>Customizable Keep vs. Drop Macro Lists:</strong> Content-bearing macros (<code>expand</code>, <code>panel</code>, <code>info</code>, <code>note</code>, <code>warning</code>, <code>tip</code>, <code>status</code>, <code>excerpt</code>, <code>section</code>, <code>column</code>, <code>layout</code>, <code>code</code>, <code>noformat</code>) are unwrapped into clean semantic blocks, while boilerplate macros (<code>toc</code>, <code>toc-zone</code>, <code>children</code>, <code>pagetree</code>, <code>jira</code>, <code>recently-updated</code>, <code>contributors</code>, <code>contentbylabel</code>, <code>livesearch</code>) are dropped completely—both tunable via <code>keep-macros</code> and <code>drop-macros</code>.</li>
+        <li><strong>Space, Subtree &amp; Label Filtering:</strong> Scope crawls by <code>space-keys</code> (personal spaces <code>~user</code> excluded by default), restrict to a page hierarchy with <code>root-page-id</code>, toggle blog posts via <code>include-blog-posts</code>, and filter by <code>included-labels</code> / <code>excluded-labels</code> (where excludes like <code>draft,archived</code> always win).</li>
+      </ul>
+
+      <h2><span class="section-num">4. </span>Coupled Binary Attachments, Cross-Origin Redirect Safety &amp; <code>TOO_LARGE</code> Auditing</h2>
+      <p>
+        Confluence pages rarely live alone—engineering architecture specs, compliance PDFs, and Word runbooks sit right underneath as page attachments. When <code>include-attachments: true</code> is enabled, the connector models every eligible attachment as a coupled OIS document (<code>.../pages/&lt;parentPageId&gt;/attachments/&lt;attachmentId&gt;</code>):
+      </p>
+      <ul>
+        <li><strong>Parent Context &amp; ACL Inheritance:</strong> Coupled attachments automatically inherit the owning page's <code>tags</code> (labels), ancestor <code>breadcrumbs</code>, and effective Space + inherited page <code>read</code> ACLs.</li>
+        <li><strong>Smart MIME Filtering &amp; Constant-Heap Streaming:</strong> Noise binaries (<code>image/*</code>, <code>video/*</code>, <code>audio/*</code>, ZIP/GZIP archives, and <code>application/octet-stream</code>) are skipped by default via <code>excluded-attachment-mime-types</code>. Eligible PDFs and Office documents stream straight to auto-deleting <code>TempFileInputStream</code> files—and any redirect to an external Cloud CDN host automatically strips the <code>Authorization</code> header.</li>
+        <li><strong>Explicit <code>TOO_LARGE</code> Ledger Entries:</strong> Attachments exceeding <code>max-attachment-size-bytes</code> (50 MB default) produce <code>opencrawling.document.status=TOO_LARGE</code>, so <code>JobOrchestrator</code> records an auditable <code>DocumentLedgerEntry.skipped(..., "TOO_LARGE", reason)</code> and a <code>WARN</code> trace event.</li>
+        <li><strong>Cascading Attachment Tombstones:</strong> Trashing, deleting, moving out of scope, or excluding a page by label (for example adding <code>archived</code>) immediately emits <code>DocumentAction.DELETE</code> tombstones for both the page <em>and</em> every tracked attachment ID in its state record.</li>
+      </ul>
+
+      <h2><span class="section-num">5. </span>Multi-Replica CQL Delta Sync, Periodic Reconciliation &amp; Empty-Listing Guard</h2>
+      <p>
+        In <code>crawl-mode: cql_delta</code> (the default), <code>ControlPlaneConfluenceStateStore</code> persists a server-<code>Date</code>-anchored <code>lastModifiedUtc</code> watermark, <code>lastFullScanAt</code>, a render-config <code>renderSignature</code> (invalidating cached items if macro/body settings change), and per-item <code>(version, labelFingerprint, aclFingerprint, parentId, attachmentIds)</code> snapshots in OpenCrawling's shared JDBC <strong><code>ControlPlaneStore</code></strong> (PostgreSQL <code>oc_setting</code>). Any horizontally scaled runtime replica can pick up the next scheduled run seamlessly.
+      </p>
+      <ul>
+        <li><strong>Three-Track CQL Delta Query:</strong> Each incremental run queries modified pages/blog posts, modified attachments (reconciling their parent page even when the page body wasn't touched), and <code>status = trashed</code> content within a configurable <code>cql-overlap-minutes</code> lookback window.</li>
+        <li><strong>Periodic Full Reconciliation for Label &amp; ACL Drift:</strong> Setting <code>full-scan-interval</code> (such as <code>P7D</code>) with optional <code>full-scan-window</code> (e.g. <code>02:00-05:00</code>) and <code>full-scan-timezone</code> periodically performs a full Space enumeration that catches Confluence's version-less label and restriction updates.</li>
+        <li><strong>Empty-Listing Guard:</strong> If an upstream outage, expired token, or transient permission revocation causes a full enumeration to return <code>0</code> items while documents are already indexed, the empty-listing guard aborts tombstone emission rather than wiping the vector index.</li>
+      </ul>
+
+      <h2><span class="section-num">6. </span>Fail-Closed Zero-Trust ACL Intersection &amp; Pre-Crawl Discovery</h2>
+      <p>
+        <code>ConfluenceSecurityMapper</code> evaluates effective access by intersecting <strong>Space View Permissions</strong> with <strong>every restricted ancestor and direct page <code>read</code> restriction</strong> (deliberately ignoring <code>update</code> restrictions, which do not restrict viewing in Confluence). Every output rule is enforced end-to-end by OpenCrawling's Secure MCP Server (<code>DocumentAccessGate</code> / <code>McpAclEvaluator</code>):
+      </p>
+
+      <div tabindex="0" role="region" aria-labelledby="confluence-acl-caption" class="table-wrapper">
+        <table class="config-table acl-matrix-table">
+          <caption id="confluence-acl-caption">Mapping between Atlassian Confluence Space/Page permissions and Open Ingestion Standard (OIS) security principals</caption>
+          <thead>
+            <tr>
+              <th scope="col">Confluence Permission Source</th>
+              <th scope="col">OIS Security Principal</th>
+              <th scope="col">Zero-Trust Guarantee</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Space View + Unrestricted Page</th>
+              <td>Space <code>read</code> users &amp; groups (<code>user</code> / <code>group</code>)</td>
+              <td>Confluence Cloud group UUIDs are resolved &amp; cached via <code>/rest/api/group/by-id</code> to match OIDC/MCP group names.</td>
+            </tr>
+            <tr>
+              <th scope="row">Ancestor &amp; Page <code>read</code> Restrictions</th>
+              <td>Intersection across every restricted ancestor, page, and Space View</td>
+              <td>Supports optional <code>expand-group-members: true</code> for exact Space-group &cap; page-user evaluation; ignores <code>update</code> restrictions.</td>
+            </tr>
+            <tr>
+              <th scope="row">GDPR Cloud User Identity</th>
+              <td><code>email_and_id</code> (default), <code>email</code>, or <code>id</code></td>
+              <td>Emits Atlassian <code>accountId</code> / DC <code>userKey</code> cleanly even when Cloud GDPR privacy rules hide user email addresses.</td>
+            </tr>
+            <tr>
+              <th scope="row">Anonymous Space View</th>
+              <td>Ignored by default (<code>public</code> only if <code>allow-anonymous-public=true</code> and page unrestricted)</td>
+              <td>Strict opt-in prevents accidental leakage of publicly accessible Space portals.</td>
+            </tr>
+            <tr>
+              <th scope="row">Empty / Unreadable ACL</th>
+              <td><code>SecurityConfig.none()</code> (<code>permissions: []</code>)</td>
+              <td>Always <strong>fails closed</strong>—never defaults to <code>public</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        The connector also implements <code>DiscoverableRepositoryConnector</code> (<code>explore</code>, <code>dryRun</code>, <code>crawlStart</code>) and <code>DocumentFetchingRepositoryConnector</code> (<code>fetchDocument</code>) for pages, blog posts, and attachments—applying live Space and page-restriction checks through <code>VisibilityFilter</code> so AI agents can browse Confluence Spaces and trigger scoped dynamic crawls without probing restricted trees.
+      </p>
+
+      <h2><span class="section-num">7. </span>Quick Configuration Reference</h2>
+
+      <figure>
+        <figcaption id="confluence-yaml-caption">Sample <code>application.yml</code> configuration for <code>oc-confluence-repository-connector</code></figcaption>
+        <pre role="region" aria-labelledby="confluence-yaml-caption" tabindex="0"><code class="language-yaml">spring:
+  opencrawling:
+    repository-connector-type: confluence
+    connector:
+      type: confluence
+      confluence:
+        base-url: "https://acme.atlassian.net/wiki"
+        deployment-type: "cloud"                 # cloud | data_center | auto
+        auth-type: "api_token"                   # api_token | pat | oauth2 | basic
+        username: "crawler-bot@acme.com"
+        api-token: "${CONFLUENCE_API_TOKEN}"
+        space-keys: "ENG,KB,SEC"
+        include-personal-spaces: false
+        included-labels: "kb"
+        excluded-labels: "draft,archived"
+        include-blog-posts: true
+        include-attachments: true
+        body-format: "storage"                   # storage | export_view | view
+        max-attachment-size-bytes: 52428800      # 50 MB -> larger files reported as TOO_LARGE
+        crawl-mode: "cql_delta"                  # cql_delta | tree
+        cql-overlap-minutes: 5
+        full-scan-interval: "P7D"
+        full-scan-window: "02:00-05:00"
+        full-scan-timezone: "UTC"
+        include-acls: true
+        user-identity: "email_and_id"
+        allow-anonymous-public: false
+        page-size: 50
+        parallelism: 4</code></pre>
+      </figure>
+
+      <h2><span class="section-num">8. </span>Dual-Tier Automated Verification (Cloud + DC Emulator &amp; 9-Step Decoupled Stack)</h2>
+      <p>
+        To verify both Cloud REST API v2+v1 and Data Center REST API v1 deterministically in CI without external tenant dependencies, PR <code>#440</code> ships a zero-dependency Python 3 <strong>Confluence Cloud &amp; Data Center emulator</strong> (<code>oc-confluence-repository-connector/confluence-mock/confluence_mock.py</code>) serving Cloud <code>/wiki/api/v2</code>, Data Center <code>/confluence/rest/api</code>, OAuth 2.0 <code>/oauth/token</code>, cross-origin <code>/cdn/</code> attachment redirects, Tika-parseable PDFs, an excluded PNG image, a 100 MB oversized <code>TOO_LARGE</code> PDF, a <code>draft</code>-labeled page, an anonymous <code>PUB</code> Space, and live mutation endpoints powering two automated test suites:
+      </p>
+      <ul>
+        <li><strong>Fast Standalone Suite (<code>./scripts/test-confluence-connector.sh</code>):</strong> Wired into CI (<code>.github/workflows/integration-tests.yml</code>), probes HTTP 401 rejection, Cloud API Token Basic auth, Data Center PAT Bearer auth, and OAuth 2.0 token refresh against the mock, then executes all <strong>19 connector tests</strong> and <strong>158 runtime wiring tests</strong>—including <code>ControlPlaneConfluenceStateStoreTest</code> proving two independent JDBC replicas share CQL state and <code>JobOrchestrator</code> records <code>TOO_LARGE</code> attachments as <code>SKIPPED</code>, plus <code>PlatformApiV1UnitTest</code> confirming <code>apiToken</code> / <code>personalAccessToken</code> masking.</li>
+        <li><strong>9-Step Decoupled E2E Suite (<code>./scripts/test-confluence-decoupled.sh</code>):</strong> Boots the full Docker Compose stack (<code>confluence-mock</code>, PostgreSQL 17 + <code>pgvector</code> + JDBC Control Plane, Redis, Ollama <code>mxbai-embed-large</code>, Kafka, Tika 4 ForkParser, and Secure MCP Server), verifying kept <code>info</code>/<code>expand</code> macros and dropped <code>toc</code>/<code>jira</code> macros, coupled Tika PDF attachment ingestion with parent label inheritance, <code>draft</code> &amp; <code>image/png</code> exclusion, <code>1 too_large</code> ledger reporting, fail-closed anonymous <code>PUB</code> Space, 3-persona MCP Zero-Trust enforcement, live CQL delta mutations + cascading attachment tombstones on page trash, persisted <code>lastModifiedUtc</code> watermark in <code>oc_setting</code>, and restriction-only reconciliation via <code>crawl-mode: tree</code>.</li>
+      </ul>
+
+      <figure>
+        <figcaption id="confluence-test-caption">Run the standalone and full decoupled Confluence test suites locally</figcaption>
+        <pre role="region" aria-labelledby="confluence-test-caption" tabindex="0"><code class="language-bash"># 1. Fast standalone Cloud + Data Center contract, unit &amp; multi-replica runtime wiring suite
+./scripts/test-confluence-connector.sh
+
+# 2. Full 9-step decoupled pipeline test (Mock -&gt; Kafka -&gt; Tika -&gt; Ollama -&gt; pgvector -&gt; MCP)
+./scripts/test-confluence-decoupled.sh --local</code></pre>
+      </figure>
+
+      <div class="article-cta">
+        <h2>Ready to Connect Confluence Cloud &amp; Data Center to Zero-Trust Enterprise AI?</h2>
+        <p>Read the complete Wiki guide, simulate Confluence Storage XHTML and cascading tombstones live in your browser, or explore PR #440 on GitHub.</p>
+        <div class="cta-buttons">
+          <a href="https://github.com/OpenCrawling/opencrawling/wiki/Confluence-Repository-Connector" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Read Confluence Wiki Guide</a>
+          <a href="../index.html#simulator" class="btn btn-secondary">Try Confluence in Simulator</a>
+          <a href="https://github.com/opencrawling/opencrawling/pull/440" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">View PR #440 on GitHub</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <p>&copy; 2026 OpenCrawling. Apache-2.0 Licensed. Built for Zero-Trust Enterprise AI &amp; Ingestion.</p>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>
