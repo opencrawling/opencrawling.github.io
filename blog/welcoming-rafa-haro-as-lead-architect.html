@@ -361,7 +361,7 @@
           <svg class="sun-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg class="moon-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
-        <a href="https://github.com/OpenCrawling/opencrawling" target="_blank" rel="noopener noreferrer" class="github-btn" id="github-link">
+        <a href="https://gitlab.com/opencrawling-group/opencrawling" target="_blank" rel="noopener noreferrer" class="github-btn" id="github-link">
           <svg class="github-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" width="18" height="18"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.35 3.12.88.01.64.01 1.25.01 1.42 0 .21-.15.47-.55.38A8.006 8.006 0 0 1 0 8c0-4.42 3.58-8 8-8z"/></svg>
           <span>Star</span>
         </a>
@@ -443,17 +443,17 @@
             </thead>
             <tbody>
               <tr>
-                <th scope="row"><a href="https://github.com/opencrawling/opencrawling/pull/307" target="_blank" rel="noopener noreferrer">PR #307</a></th>
+                <th scope="row"><a href="https://gitlab.com/opencrawling-group/opencrawling/-/merge_requests/307" target="_blank" rel="noopener noreferrer">PR #307</a></th>
                 <td><span class="status-pill status-merged">Merged</span></td>
                 <td>Keyed <code>opencrawling-chunks</code> and <code>opencrawling-embedded</code> Kafka messages by <code>documentId</code> so chunks and <code>DELETE</code> tombstones never reorder across partitions.</td>
               </tr>
               <tr>
-                <th scope="row"><a href="https://github.com/opencrawling/opencrawling/pull/310" target="_blank" rel="noopener noreferrer">PR #310</a></th>
+                <th scope="row"><a href="https://gitlab.com/opencrawling-group/opencrawling/-/merge_requests/310" target="_blank" rel="noopener noreferrer">PR #310</a></th>
                 <td><span class="status-pill status-merged">Merged</span></td>
                 <td>Fixed Spring component scan leakage and gRPC push port collisions so the full <code>oc-runtime</code> unit and JUnit IT suite runs cleanly in one JVM.</td>
               </tr>
               <tr>
-                <th scope="row"><a href="https://github.com/opencrawling/opencrawling/pull/312" target="_blank" rel="noopener noreferrer">PR #312</a></th>
+                <th scope="row"><a href="https://gitlab.com/opencrawling-group/opencrawling/-/merge_requests/312" target="_blank" rel="noopener noreferrer">PR #312</a></th>
                 <td><span class="status-pill status-review">In Review</span></td>
                 <td>Replaced silent exception swallowing with exponential back-off retries and <code>&lt;topic&gt;.DLT</code> dead-letter topics across ingestion, embedding, and store writers.</td>
               </tr>
@@ -461,7 +461,7 @@
           </table>
         </div>
 
-        <h3>1. Eliminating Out-of-Order Tombstone Races Across Kafka Partitions (<a href="https://github.com/opencrawling/opencrawling/pull/307" target="_blank" rel="noopener noreferrer">PR #307</a>)</h3>
+        <h3>1. Eliminating Out-of-Order Tombstone Races Across Kafka Partitions (<a href="https://gitlab.com/opencrawling-group/opencrawling/-/merge_requests/307" target="_blank" rel="noopener noreferrer">PR #307</a>)</h3>
         <p>
           In decoupled deployments, OpenCrawling routes extracted text and embeddings across partitioned Kafka topics (<code>opencrawling-chunks</code> and <code>opencrawling-embedded</code>). Previously, chunk <code>UPSERT</code> messages were keyed by <code>chunkId</code> while deletion tombstones (<code>DocumentAction.DELETE</code>) were keyed by <code>documentId</code>. Across 3 partitions, chunks and deletes for the same document could land on different partitions with no ordering guarantee between them—meaning a slow consumer or rapid recrawl/delete sequence could apply the <code>DELETE</code> first and re-index an earlier chunk afterward, resurrecting a deleted document with its old permissions.
         </p>
@@ -469,7 +469,7 @@
           Rafa introduced a canonical <code>partitionKey()</code> method on <code>DocumentChunkMessage</code> and <code>DocumentEmbeddedMessage</code> in <code>oc-core</code> (returning <code>documentId</code> with a safe <code>chunkId</code> fallback without altering JSON wire payloads) and updated <code>IngestionConsumer</code>, <code>EmbeddingConsumer</code>, and <code>SeaTunnelOutputConnector</code> to publish every chunk and <code>DELETE</code> under the document's key. Every operation for a document now stays strictly ordered on a single partition, verified by new unit tests (<code>MessagePartitionKeyTest</code>, <code>IngestionConsumerTest</code>, <code>SeaTunnelOutputConnectorTest</code>) and the decoupled end-to-end suites.
         </p>
 
-        <h3>2. Restoring Single-JVM JUnit Integration Tests in <code>oc-runtime</code> (<a href="https://github.com/opencrawling/opencrawling/pull/310" target="_blank" rel="noopener noreferrer">PR #310</a>)</h3>
+        <h3>2. Restoring Single-JVM JUnit Integration Tests in <code>oc-runtime</code> (<a href="https://gitlab.com/opencrawling-group/opencrawling/-/merge_requests/310" target="_blank" rel="noopener noreferrer">PR #310</a>)</h3>
         <p>
           When running the full <code>mvn verify -pl oc-runtime -DskipITs=false</code> suite, Spring integration tests were failing to start due to two subtle test-infrastructure collisions: <code>IdentityTestApplication</code> and its nested <code>Endpoints</code> stand-in leaked into <code>OpenCrawlingApplication</code>'s component scan (creating duplicate <code>McpVectorSearchBackend</code> beans and duplicate OIS ingest endpoint mappings), while <code>GrpcPushServerManager</code> kept fixed port <code>9096</code> bound across cached test contexts.
         </p>
@@ -477,9 +477,9 @@
           By annotating <code>IdentityTestApplication</code> and <code>Endpoints</code> with <code>@TestComponent</code> and configuring free ephemeral gRPC ports (<code>opencrawling.connector.grpc-push.port=0</code> and <code>spring.grpc.server.port=0</code>) across <code>OpenCrawlingIT</code>, <code>RecrawlAndDeleteIT</code>, <code>OisIngestIT</code>, and <code>IcebergConnectorIT</code>, Rafa restored clean single-JVM execution across 707 unit tests, 10 HTTP identity tests, and all 7 runtime integration tests.
         </p>
 
-        <h3>3. Zero-Drop Resilience: Back-Off Retries &amp; Dead-Letter Topics (<a href="https://github.com/opencrawling/opencrawling/pull/312" target="_blank" rel="noopener noreferrer">PR #312</a>)</h3>
+        <h3>3. Zero-Drop Resilience: Back-Off Retries &amp; Dead-Letter Topics (<a href="https://gitlab.com/opencrawling-group/opencrawling/-/merge_requests/312" target="_blank" rel="noopener noreferrer">PR #312</a>)</h3>
         <p>
-          Building directly on per-document ordering, Rafa also opened <a href="https://github.com/opencrawling/opencrawling/pull/312" target="_blank" rel="noopener noreferrer">PR #312</a> (currently in review) to ensure failed Kafka records are never silently dropped during transient model-server restarts or vector-store outages. The change pairs a unified <code>DefaultErrorHandler</code> with exponential back-off (configured via <code>opencrawling.kafka.retry.*</code> across <code>oc-runtime</code> and <code>oc-embedding-service</code>) and a <code>DeadLetterPublishingRecoverer</code> writing exhausted failures—as well as undeserializable payloads wrapped by <code>ErrorHandlingDeserializer</code>—to <code>opencrawling-documents.DLT</code>, <code>opencrawling-chunks.DLT</code>, and <code>opencrawling-embedded.DLT</code>.
+          Building directly on per-document ordering, Rafa also opened <a href="https://gitlab.com/opencrawling-group/opencrawling/-/merge_requests/312" target="_blank" rel="noopener noreferrer">PR #312</a> (currently in review) to ensure failed Kafka records are never silently dropped during transient model-server restarts or vector-store outages. The change pairs a unified <code>DefaultErrorHandler</code> with exponential back-off (configured via <code>opencrawling.kafka.retry.*</code> across <code>oc-runtime</code> and <code>oc-embedding-service</code>) and a <code>DeadLetterPublishingRecoverer</code> writing exhausted failures—as well as undeserializable payloads wrapped by <code>ErrorHandlingDeserializer</code>—to <code>opencrawling-documents.DLT</code>, <code>opencrawling-chunks.DLT</code>, and <code>opencrawling-embedded.DLT</code>.
         </p>
         <p>
           Across the pipeline, <code>IngestionConsumer</code>, <code>EmbeddingConsumer</code>, and 8 vector and search output consumers (pgvector, Qdrant, Milvus, Vespa, Apache Solr, OpenSearch 2.x/3.x, and Luxir) now rethrow failures cleanly instead of logging and committing offsets, verified by <code>KafkaConfigTest</code>, per-consumer failure tests, and a real Kafka + pgvector <code>DeadLetterIT</code> integration test.
@@ -539,8 +539,8 @@
         <span>OpenCrawling&reg;</span>
       </div>
       <div class="footer-info">
-        <p>Distributed under the <a href="https://github.com/OpenCrawling/opencrawling/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.</p>
-        <p>OpenCrawling&reg; is a registered trademark of the OpenCrawling Organization. View our <a href="https://github.com/OpenCrawling/opencrawling/blob/main/TRADEMARK.md" target="_blank" rel="noopener noreferrer">Trademark Policy</a>.</p>
+        <p>Distributed under the <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.</p>
+        <p>OpenCrawling&reg; is a registered trademark of the OpenCrawling Organization. View our <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/TRADEMARK.md" target="_blank" rel="noopener noreferrer">Trademark Policy</a>.</p>
         <p>&copy; 2026 OpenCrawling Organization. Built with passion for open-source enterprise AI. Contact: <a href="mailto:info@opencrawling.org">info@opencrawling.org</a></p>
       </div>
     </div>

@@ -20,7 +20,7 @@ You can run the website locally using standard npm commands:
 
 ```bash
 # Clone the repository (if not already done)
-git clone https://github.com/OpenCrawling/opencrawling.github.io.git
+git clone https://gitlab.com/opencrawling-group/opencrawling.github.io.git
 cd opencrawling.github.io
 
 # Start the local development server (spins up a lightweight server on port 8080)
@@ -55,4 +55,4 @@ For general inquiries, documentation support, or partner discussions, you can re
 
 ## 📄 License
 
-This website and the OpenCrawling project are distributed under the [Apache License 2.0](https://github.com/OpenCrawling/opencrawling/blob/main/LICENSE).
+This website and the OpenCrawling project are distributed under the [Apache License 2.0](https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/LICENSE).

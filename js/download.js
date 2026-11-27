@@ -324,7 +324,7 @@ function renderChannelSummary(channelKey, release) {
         '',
         channelKey === 'rc'
           ? 'Scheduled every day at 00:05 CET/CEST from main.'
-          : 'Check GitHub Releases directly.'
+          : 'Check GitLab Releases directly.'
       )
     );
     return;
@@ -339,7 +339,7 @@ function renderChannelSummary(channelKey, release) {
   }
   if (release.shortSha && release.commitSha) {
     const commitLink = document.createElement('a');
-    commitLink.href = `https://github.com/opencrawling/opencrawling/commit/${release.commitSha}`;
+    commitLink.href = `https://gitlab.com/opencrawling-group/opencrawling/-/commit/${release.commitSha}`;
     commitLink.target = '_blank';
     commitLink.rel = 'noopener noreferrer';
     commitLink.textContent = `Commit ${release.shortSha}`;
@@ -358,7 +358,7 @@ function renderChannelSummary(channelKey, release) {
     relLink.href = release.releaseUrl;
     relLink.target = '_blank';
     relLink.rel = 'noopener noreferrer';
-    relLink.textContent = 'GitHub Release';
+    relLink.textContent = 'GitLab Release';
     items.push(relLink);
   }
   metaEl.replaceChildren(...items);
@@ -369,6 +369,73 @@ function renderChannelBody(channelKey, release, stableFallback) {
   if (!container) return;
 
   if (!release) {
+    if (channelKey === 'ga') {
+      const emptyBox = document.createElement('div');
+      emptyBox.className = 'empty-rc-box';
+      emptyBox.appendChild(
+        createTextElement('h2', '', 'Stable GA Archives Migrating to GitLab Releases')
+      );
+      emptyBox.appendChild(
+        createTextElement(
+          'p',
+          '',
+          'OpenCrawling recently migrated its primary repository to GitLab. The next Stable GA release archives will publish directly to GitLab Releases; meanwhile, production containers remain available on Docker Hub and the latest Daily Release Candidate is ready on the RC tab.'
+        )
+      );
+
+      const actions = document.createElement('div');
+      actions.className = 'verification-links';
+      const rcLink = document.createElement('button');
+      rcLink.type = 'button';
+      rcLink.className = 'dl-btn';
+      rcLink.textContent = 'View Latest Daily Release Candidate';
+      rcLink.addEventListener('click', () => {
+        const rcTab = document.getElementById('tab-rc');
+        if (rcTab) rcTab.click();
+      });
+
+      const releasesLink = document.createElement('a');
+      releasesLink.href = 'https://gitlab.com/opencrawling-group/opencrawling/-/releases';
+      releasesLink.target = '_blank';
+      releasesLink.rel = 'noopener noreferrer';
+      releasesLink.className = 'dl-btn-secondary';
+      releasesLink.textContent = 'Browse GitLab Releases';
+
+      actions.append(rcLink, releasesLink);
+      emptyBox.appendChild(actions);
+
+      const gaQuickSection = document.createElement('section');
+      gaQuickSection.className = 'channel-section';
+      const gaSecHead = document.createElement('div');
+      gaSecHead.className = 'channel-section-header';
+      gaSecHead.appendChild(createTextElement('h3', '', 'Stable GA Registry Channels'));
+      gaQuickSection.appendChild(gaSecHead);
+      const gaGrid = document.createElement('div');
+      gaGrid.className = 'install-grid';
+      gaGrid.appendChild(
+        buildCodeCard(
+          'Docker Hub (Stable 1.0.4)',
+          'Pull the stable production images from Docker Hub or use docker-compose-decoupled-dockerhub.yml from GitLab.',
+          'curl -fsSL -O https://gitlab.com/opencrawling-group/opencrawling/-/raw/main/docker-compose-decoupled-dockerhub.yml\ndocker compose -f docker-compose-decoupled-dockerhub.yml up -d',
+          'Copy Docker Hub GA Compose commands',
+          'h4'
+        )
+      );
+      gaGrid.appendChild(
+        buildCodeCard(
+          'Maven Central (Java Client SDK)',
+          'Add the stable Java Client SDK directly from Maven Central.',
+          '<dependency>\n  <groupId>org.opencrawling</groupId>\n  <artifactId>oc-java-client-sdk</artifactId>\n  <version>1.0.4</version>\n</dependency>',
+          'Copy Maven Central SDK dependency XML',
+          'h4'
+        )
+      );
+      gaQuickSection.appendChild(gaGrid);
+
+      container.replaceChildren(emptyBox, gaQuickSection);
+      return;
+    }
+
     const nextSnapshot = stableFallback
       ? `${stableFallback.baseVersion.replace(/\.(\d+)$/, (_, p) => `.${Number(p) + 1}`)}-SNAPSHOT`
       : 'main';
@@ -389,18 +456,18 @@ function renderChannelBody(channelKey, release, stableFallback) {
     const actions = document.createElement('div');
     actions.className = 'verification-links';
     const workflowLink = document.createElement('a');
-    workflowLink.href = 'https://github.com/opencrawling/opencrawling/actions/workflows/nightly-rc.yml';
+    workflowLink.href = 'https://gitlab.com/opencrawling-group/opencrawling/-/pipelines';
     workflowLink.target = '_blank';
     workflowLink.rel = 'noopener noreferrer';
     workflowLink.className = 'dl-btn';
-    workflowLink.textContent = 'View Nightly RC Workflow';
+    workflowLink.textContent = 'View Nightly RC Pipelines';
 
     const releasesLink = document.createElement('a');
-    releasesLink.href = 'https://github.com/opencrawling/opencrawling/releases';
+    releasesLink.href = 'https://gitlab.com/opencrawling-group/opencrawling/-/releases';
     releasesLink.target = '_blank';
     releasesLink.rel = 'noopener noreferrer';
     releasesLink.className = 'dl-btn-secondary';
-    releasesLink.textContent = 'Browse GitHub Releases';
+    releasesLink.textContent = 'Browse GitLab Releases';
 
     actions.append(workflowLink, releasesLink);
     emptyBox.appendChild(actions);
@@ -417,17 +484,17 @@ function renderChannelBody(channelKey, release, stableFallback) {
       buildCodeCard(
         'Build from main trunk (Java 25 + Maven)',
         'Run the latest main snapshot locally before the midnight RC build runs.',
-        'git clone https://github.com/opencrawling/opencrawling.git\ncd opencrawling\n./run.sh build\n./run.sh decoupled:up',
+        'git clone https://gitlab.com/opencrawling-group/opencrawling.git\ncd opencrawling\n./run.sh build\n./run.sh decoupled:up',
         'Copy local trunk build commands',
         'h4'
       )
     );
     grid.appendChild(
       buildCodeCard(
-        'Pull main edge containers (GHCR)',
-        'Every push to main publishes :edge images to GitHub Container Registry.',
-        'docker pull ghcr.io/opencrawling/oc-mcp-server:edge\ndocker pull ghcr.io/opencrawling/oc-admin-ui:edge',
-        'Copy GHCR edge Docker pull commands',
+        'Pull main edge containers (GitLab Container Registry)',
+        'Every push to main publishes :edge images to the GitLab Container Registry.',
+        'docker pull registry.gitlab.com/opencrawling-group/opencrawling/oc-mcp-server:edge\ndocker pull registry.gitlab.com/opencrawling-group/opencrawling/oc-admin-ui:edge',
+        'Copy GitLab Registry edge Docker pull commands',
         'h4'
       )
     );
@@ -458,7 +525,7 @@ function renderChannelBody(channelKey, release, stableFallback) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.className = 'dl-btn-secondary';
-    link.textContent = 'View Release Notes on GitHub';
+    link.textContent = 'View Release Notes on GitLab';
     notice.appendChild(link);
   }
   nodes.push(notice);
@@ -542,7 +609,7 @@ function renderChannelBody(channelKey, release, stableFallback) {
     const composeAsset = release.assets.find((a) => a.name.includes('decoupled-rc'));
     const composeUrl = composeAsset
       ? composeAsset.downloadUrl
-      : `https://github.com/opencrawling/opencrawling/releases/download/${release.tag}/docker-compose-decoupled-rc.yml`;
+      : `https://gitlab.com/opencrawling-group/opencrawling/-/releases/${release.tag}/downloads/docker-compose-decoupled-rc.yml`;
     quickGrid.appendChild(
       buildCodeCard(
         'Docker Compose (Decoupled RC Stack)',
@@ -569,7 +636,7 @@ function renderChannelBody(channelKey, release, stableFallback) {
       quickGrid.appendChild(
         buildCodeCard(
           'Java Client SDK (RC Preview JAR)',
-          'RC JARs are attached to the GitHub Pre-Release rather than Maven Central Releases.',
+          'RC JARs are attached to the GitLab Release rather than Maven Central Releases.',
           `curl -fsSL -O ${sdkAsset.downloadUrl}`,
           'Copy RC Java SDK download command'
         )
@@ -594,7 +661,7 @@ function renderChannelBody(channelKey, release, stableFallback) {
       buildCodeCard(
         'Docker Compose (Production GA)',
         `Launches the decoupled platform using the Docker Hub release stack (${release.version}).`,
-        `curl -fsSL -O https://github.com/opencrawling/opencrawling/releases/download/${release.tag}/docker-compose-decoupled-dockerhub.yml\ndocker compose -f docker-compose-decoupled-dockerhub.yml up -d`,
+        `curl -fsSL -O https://gitlab.com/opencrawling-group/opencrawling/-/releases/${release.tag}/downloads/docker-compose-decoupled-dockerhub.yml\ndocker compose -f docker-compose-decoupled-dockerhub.yml up -d`,
         'Copy GA Docker Compose commands'
       )
     );
@@ -653,8 +720,8 @@ function renderChannelBody(channelKey, release, stableFallback) {
       verifyGrid.appendChild(
         buildCodeCard(
           'Verify SHA-256 & Keyless Cosign Signature',
-          'Confirm archive integrity and verify that SHA256SUMS.txt was signed by GitHub Actions OIDC.',
-          `curl -fsSL -O ${verify.sha256SumsUrl}\ncurl -fsSL -O ${verify.cosignBundleUrl}\ncosign verify-blob \\\n  --bundle SHA256SUMS.txt.sigstore.json \\\n  --certificate-oidc-issuer https://token.actions.githubusercontent.com \\\n  --certificate-identity-regexp '^https://github\\.com/opencrawling/opencrawling/' \\\n  SHA256SUMS.txt\nsha256sum -c SHA256SUMS.txt --ignore-missing`,
+          'Confirm archive integrity and verify that SHA256SUMS.txt was signed by GitLab CI OIDC.',
+          `curl -fsSL -O ${verify.sha256SumsUrl}\ncurl -fsSL -O ${verify.cosignBundleUrl}\ncosign verify-blob \\\n  --bundle SHA256SUMS.txt.sigstore.json \\\n  --certificate-oidc-issuer https://gitlab.com \\\n  --certificate-identity-regexp '^https://gitlab\\.com/opencrawling-group/opencrawling//\\.gitlab-ci\\.yml@' \\\n  SHA256SUMS.txt\nsha256sum -c SHA256SUMS.txt --ignore-missing`,
           'Copy Cosign and SHA-256 verification commands'
         )
       );
@@ -664,8 +731,8 @@ function renderChannelBody(channelKey, release, stableFallback) {
       verifyGrid.appendChild(
         buildCodeCard(
           'Verify SLSA Level 3 Provenance',
-          'Cryptographically attest that binaries were built cleanly from the official GitHub repository.',
-          `curl -fsSL -O ${verify.slsaProvenanceUrl}\nslsa-verifier verify-artifact ${zipName} \\\n  --provenance-path ${verify.slsaProvenanceUrl.split('/').pop()} \\\n  --source-uri github.com/opencrawling/opencrawling \\\n  --source-tag ${release.tag}`,
+          'Cryptographically attest that binaries were built cleanly from the official GitLab repository.',
+          `curl -fsSL -O ${verify.slsaProvenanceUrl}\nslsa-verifier verify-artifact ${zipName} \\\n  --provenance-path ${verify.slsaProvenanceUrl.split('/').pop()} \\\n  --source-uri gitlab.com/opencrawling-group/opencrawling \\\n  --source-tag ${release.tag}`,
           'Copy SLSA verifier command'
         )
       );
@@ -714,6 +781,10 @@ async function loadReleasesManifest() {
     renderChannelSummary('rc', manifest.rc);
     renderChannelBody('ga', manifest.stable, null);
     renderChannelBody('rc', manifest.rc, manifest.stable);
+    if (!manifest.stable && manifest.rc && window.location.hash.toLowerCase() !== '#ga') {
+      const rcTab = document.getElementById('tab-rc');
+      if (rcTab) rcTab.click();
+    }
   } catch (err) {
     renderChannelSummary('ga', null);
     renderChannelSummary('rc', null);
@@ -722,7 +793,7 @@ async function loadReleasesManifest() {
       const fallback = createTextElement(
         'p',
         '',
-        'Unable to load data/releases.json locally. Visit https://github.com/opencrawling/opencrawling/releases for all downloads.'
+        'Unable to load data/releases.json locally. Visit https://gitlab.com/opencrawling-group/opencrawling/-/releases for all downloads.'
       );
       gaBody.replaceChildren(fallback);
     }
