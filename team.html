@@ -584,7 +584,7 @@
           <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
         <a href="https://gitlab.com/opencrawling-group/opencrawling" target="_blank" rel="noopener noreferrer" class="github-btn" id="github-link">
-          <svg class="github-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" width="18" height="18"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.35 3.12.88.01.64.01 1.25.01 1.42 0 .21-.15.47-.55.38A8.006 8.006 0 0 1 0 8c0-4.42 3.58-8 8-8z"/></svg>
+          <svg class="github-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="18" height="18"><path d="M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 0 1-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 0 1 4.82 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.49h8.1l2.44-7.51A.42.42 0 0 1 18.6 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.51L23 13.45a.84.84 0 0 1-.35.94z"/></svg>
           <span>Star</span>
         </a>
         <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="Toggle Navigation" aria-expanded="false">
@@ -1274,101 +1274,121 @@
 
       const recommendations = {
         'java-security': {
-          repo: 'opencrawling/opencrawling',
-          cmd: './gradlew :oc-core:test --tests "org.opencrawling.security.*"',
+          host: 'gitlab.com',
+          repo: 'opencrawling-group/opencrawling',
+          cmd: 'mvn test -pl oc-core -Dtest="*Security*,*Authority*"',
           text: 'Security & Access Control (ACL) Translation services are modeled using the Spring Security SecurityFilterChain. You should explore the `AuthorityService` interface and implement new translation schemes mapping custom SIDs to vector store filters.'
         },
         'java-connectors': {
-          repo: 'opencrawling/opencrawling',
+          host: 'gitlab.com',
+          repo: 'opencrawling-group/opencrawling',
           cmd: 'mvn archetype:generate -DarchetypeGroupId=org.opencrawling.archetypes -DarchetypeArtifactId=opencrawling-archetype-repository-connector',
           text: 'Custom connectors can be scaffolded in seconds using the official Maven Archetypes (`opencrawling-archetype-repository-connector`, `opencrawling-archetype-output-connector`, `opencrawling-archetype-transformation-connector`), complete with JUnit 5/Failsafe tests, Docker Compose overlays, and Admin UI integration.'
         },
         'java-mcp': {
-          repo: 'opencrawling/opencrawling',
-          cmd: 'mvn spring-boot:run -pl oc-mcp-server',
+          host: 'gitlab.com',
+          repo: 'opencrawling-group/opencrawling',
+          cmd: 'mvn spring-boot:run -pl oc-runtime',
           text: 'The Secure MCP Server uses Spring AI to publish tools. Help us enhance secure tool schemas, add OAuth2 pass-through mapping, or build unit tests validating server-side ACL assertions.'
         },
         'java-frontend': {
-          repo: 'opencrawling/opencrawling',
+          host: 'gitlab.com',
+          repo: 'opencrawling-group/opencrawling',
           cmd: 'cd oc-admin-ui && npm run dev',
           text: 'The Java backend integrates with a React administrative control panel via REST endpoints. Check out the backend dashboard routes or explore how SSE logs are streamed from virtual threads.'
         },
         'java-docs': {
-          repo: 'opencrawling/opencrawling',
+          host: 'gitlab.com',
+          repo: 'opencrawling-group/opencrawling',
           cmd: 'git checkout main -- docs/',
           text: 'Read the developer guide for setting up Java 25. Help document spring configuration properties, Docker profile mappings, or developer environment setup instructions.'
         },
         'typescript-security': {
-          repo: 'opencrawling/oc-admin-ui',
-          cmd: 'npm run test:security',
+          host: 'gitlab.com',
+          repo: 'opencrawling-group/opencrawling',
+          cmd: 'cd oc-admin-ui && npm test',
           text: 'Verify CORS security headers, token storage in session storage, or implement RBAC components hidden/shown in the React UI based on OAuth roles.'
         },
         'typescript-connectors': {
-          repo: 'opencrawling/oc-admin-ui',
-          cmd: 'npm run generate:connector-views',
+          host: 'gitlab.com',
+          repo: 'opencrawling-group/opencrawling',
+          cmd: 'cd oc-admin-ui && npm run dev',
           text: 'Create user interfaces for configuring and testing repository connectors. Help build dynamic configuration forms rendered from JSON schema definitions of the connector SPI.'
         },
         'typescript-mcp': {
-          repo: 'opencrawling/opencrawling',
-          cmd: 'cd mcp-inspector && npm run dev',
+          host: 'gitlab.com',
+          repo: 'opencrawling-group/opencrawling',
+          cmd: 'cd oc-admin-ui && npm run dev',
           text: 'Create React visual diagnostic tools or dashboards mapping MCP server tool registrations, validating connection status, or debugging prompt templates.'
         },
         'typescript-frontend': {
-          repo: 'opencrawling/oc-admin-ui',
-          cmd: 'npm run dev',
+          host: 'gitlab.com',
+          repo: 'opencrawling-group/opencrawling',
+          cmd: 'cd oc-admin-ui && npm run dev',
           text: 'Build modern visual dashboards tracking real-time ingestion throughput, event queues, Apache Kafka consumer group lag, and error rates using Recharts and TailwindCSS.'
         },
         'typescript-docs': {
+          host: 'github.com',
           repo: 'opencrawling/opencrawling.github.io',
-          cmd: 'npm run docs:serve',
+          cmd: 'python3 -m http.server 8000',
           text: 'Improve this website! Add interactive components, optimize CSS grid layouts, or write responsive components in pure CSS.'
         },
         'python-security': {
-          repo: 'opencrawling/opencrawling-python-sdk',
-          cmd: 'pip install -e .[test]',
+          host: 'gitlab.com',
+          repo: 'opencrawling-group/opencrawling',
+          cmd: 'cd oc-python-client-sdk && pip install -e ".[dev]" && pytest',
           text: 'Help build Python client adapters interfacing with the OpenCrawling Secure MCP Server. Verify security payload serialization and token propagation.'
         },
         'python-connectors': {
-          repo: 'opencrawling/opencrawling-python-sdk',
-          cmd: 'pytest tests/test_connectors.py',
+          host: 'gitlab.com',
+          repo: 'opencrawling-group/opencrawling',
+          cmd: 'cd oc-python-client-sdk && pytest',
           text: 'Develop Python helper scripts to read data and test connectors, or build local integration models to mock folder listings.'
         },
         'python-mcp': {
-          repo: 'opencrawling/opencrawling-python-sdk',
-          cmd: 'python -m mcp_client.test',
+          host: 'gitlab.com',
+          repo: 'opencrawling-group/opencrawling',
+          cmd: 'cd oc-python-client-sdk && pytest',
           text: 'Write Jupyter Notebook tutorials showing how LLM Agents in LangChain/LlamaIndex can bind to the OpenCrawling Secure MCP Server for zero-trust RAG operations.'
         },
         'python-frontend': {
-          repo: 'opencrawling/opencrawling-python-sdk',
-          cmd: 'streamlit run dashboard.py',
+          host: 'gitlab.com',
+          repo: 'opencrawling-group/opencrawling',
+          cmd: 'cd oc-python-client-sdk && pip install -e ".[dataframe,dev]"',
           text: 'Create Streamlit or Gradio telemetry dashboards displaying vector distribution, cluster similarity maps, or testing security filter overlaps.'
         },
         'python-docs': {
-          repo: 'opencrawling/opencrawling-python-sdk',
-          cmd: 'sphinx-build -b html docs/source docs/build',
+          host: 'gitlab.com',
+          repo: 'opencrawling-group/opencrawling',
+          cmd: 'cd oc-python-client-sdk && ls -la',
           text: 'Help document Python SDK API models, write docstrings, or document tutorials explaining ACL-filtered retrieval.'
         },
         'standards-security': {
+          host: 'github.com',
           repo: 'opencrawling/open-ingestion-standard',
           cmd: 'ajv validate -s schemas/ois-security.json',
           text: 'Review the JSON Schema definitions for OIS document ACL mapping. Propose improvements to support complex group inheritances or cross-domain group translations.'
         },
         'standards-connectors': {
+          host: 'github.com',
           repo: 'opencrawling/open-ingestion-standard',
           cmd: 'ajv validate -s schemas/ois-source.json',
           text: 'Propose adjustments to the repository source models in the standard to support edge configurations, virtual schemas, or CMIS metadata standard structures.'
         },
         'standards-mcp': {
+          host: 'github.com',
           repo: 'opencrawling/open-ingestion-standard',
           cmd: 'git diff schemas/ois-mcp.json',
           text: 'Propose tool output standardizations, security context payload schemas, or error payload schemas to make standard responses cross-compatible.'
         },
         'standards-frontend': {
+          host: 'github.com',
           repo: 'opencrawling/open-ingestion-standard',
           cmd: 'npm run generate:diagrams',
           text: 'Maintain visualization diagrams of standard schemas, compile markdown explanations of standard attributes, or improve documentation rendering.'
         },
         'standards-docs': {
+          host: 'github.com',
           repo: 'opencrawling/open-ingestion-standard',
           cmd: 'git commit -m "docs: clarify OIS authority mapping rules"',
           text: 'Join standard steering discussions! Propose updates to the Open Ingestion Standard (OIS) manifesto, write case studies, or refine standard terminologies.'
@@ -1390,7 +1410,7 @@
 ${data.text}
 
 <b>QUICKSTART COMMANDS:</b>
-<span class="t-prompt">visitor@opencrawling:~$</span> <span class="t-cmd">git clone https://github.com/${data.repo}.git</span>
+<span class="t-prompt">visitor@opencrawling:~$</span> <span class="t-cmd">git clone https://${data.host}/${data.repo}.git</span>
 <span class="t-prompt">visitor@opencrawling:~$</span> <span class="t-cmd">cd ${data.repo.split('/')[1]}</span>
 <span class="t-prompt">visitor@opencrawling:~$</span> <span class="t-cmd">${data.cmd}</span>`;
 

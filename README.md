@@ -20,7 +20,7 @@ You can run the website locally using standard npm commands:
 
 ```bash
 # Clone the repository (if not already done)
-git clone https://gitlab.com/opencrawling-group/opencrawling.github.io.git
+git clone https://github.com/opencrawling/opencrawling.github.io.git
 cd opencrawling.github.io
 
 # Start the local development server (spins up a lightweight server on port 8080)

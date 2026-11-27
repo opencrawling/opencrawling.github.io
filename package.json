@@ -1,7 +1,7 @@
 {
   "name": "opencrawling.github.io",
   "version": "1.0.0",
-  "description": "The brand new website of the OpenCrawling GitHub organization",
+  "description": "The brand new website of the OpenCrawling organization",
   "scripts": {
     "start": "npx -y http-server ./ -p 8080 -o",
     "dev": "npx -y http-server ./ -p 8080 -o"
