@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Update: Core Repository Hosting on GitLab &amp; Continuity Across Our GitHub Companion Ecosystem - OpenCrawling</title>
+  <meta name="description" content="An update for the OpenCrawling community: while we work constructively with GitHub Support to understand and resolve an availability issue affecting the primary repository, we have migrated the core OpenCrawling codebase, wiki, container registry, and CI/CD pipelines to GitLab—while keeping our website, Open Ingestion Standard, and Homebrew Tap on GitHub.">
+  <meta name="keywords" content="opencrawling, gitlab migration, github companion repositories, project update, open ingestion standard, homebrew tap, opencrawling.org, container registry, cosign verification, apache 2.0, open source continuity">
+  <meta name="author" content="OpenCrawling Core Team">
+  <link rel="canonical" href="https://opencrawling.org/blog/core-repository-hosting-update-gitlab.html">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://opencrawling.org/blog/core-repository-hosting-update-gitlab.html">
+  <meta property="og:title" content="Project Update: Core Repository Hosting on GitLab &amp; Continuity Across Our GitHub Companion Ecosystem">
+  <meta property="og:description" content="While we work with GitHub Support to understand an availability issue on the primary repository, the core OpenCrawling repository, wiki, and CI/CD are live on GitLab—and our website, Open Ingestion Standard, and Homebrew Tap remain on GitHub.">
+  <meta property="og:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://opencrawling.org/blog/core-repository-hosting-update-gitlab.html">
+  <meta property="twitter:title" content="Project Update: Core Repository Hosting on GitLab &amp; Continuity Across Our GitHub Companion Ecosystem">
+  <meta property="twitter:description" content="While we work with GitHub Support to understand an availability issue on the primary repository, the core OpenCrawling repository, wiki, and CI/CD are live on GitLab—and our website, Open Ingestion Standard, and Homebrew Tap remain on GitHub.">
+  <meta property="twitter:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+
+  <!-- SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/%3E%3C/svg%3E">
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Project Update: Core Repository Hosting on GitLab & Continuity Across Our GitHub Companion Ecosystem",
+    "description": "An update for the OpenCrawling community: while we work constructively with GitHub Support to understand and resolve an availability issue affecting the primary repository, we have migrated the core OpenCrawling codebase, wiki, container registry, and CI/CD pipelines to GitLab—while keeping our website, Open Ingestion Standard, and Homebrew Tap on GitHub.",
+    "datePublished": "2026-11-30",
+    "dateModified": "2026-11-30",
+    "author": {
+      "@type": "Organization",
+      "name": "OpenCrawling Core Team"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "OpenCrawling",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://opencrawling.org/assets/logo-without-text-200px.png"
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://opencrawling.org/blog/core-repository-hosting-update-gitlab.html"
+    }
+  }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="../css/styles.css">
+
+  <style>
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link:focus-visible {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 2000;
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      background: #0F172A;
+      color: #FDBA74;
+      border: 2px solid #FB923C;
+      text-decoration: none;
+      font-weight: 600;
+      outline: 3px solid #FB923C;
+      outline-offset: 2px;
+    }
+
+    .blog-article-wrapper {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 6rem 2rem 4rem;
+    }
+
+    .blog-article-wrapper :where(a, button, pre, .table-wrapper):focus-visible {
+      outline: 3px solid #FB923C;
+      outline-offset: 3px;
+    }
+
+    .back-link-wrapper {
+      margin-bottom: 2.5rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .back-link:hover,
+    .back-link:focus-visible {
+      color: #FB923C;
+    }
+
+    .blog-hero {
+      margin-bottom: 2.75rem;
+    }
+
+    .blog-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .blog-category-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.35rem 0.95rem;
+      border-radius: 99px;
+      background: linear-gradient(135deg, #C2410C, #EA580C);
+      color: #FFFFFF;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .blog-meta-date,
+    .blog-meta-read {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .blog-article-title {
+      font-size: clamp(2rem, 5vw, 2.95rem);
+      font-weight: 800;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #F8FAFC, #FDBA74, #FB923C);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1.5rem;
+      text-wrap: balance;
+    }
+
+    .blog-article-title:focus-visible {
+      outline: 3px solid #FB923C;
+      outline-offset: 6px;
+      border-radius: 6px;
+    }
+
+    .blog-article-lead {
+      font-size: 1.12rem;
+      line-height: 1.82;
+      color: var(--text-secondary);
+      border-left: 3px solid #EA580C;
+      padding-left: 1.25rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .blog-divider {
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin: 2.5rem 0;
+    }
+
+    .highlight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.75rem 0 2.25rem;
+    }
+
+    .highlight-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(251, 146, 60, 0.24);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+
+    .highlight-card h2 {
+      margin-top: 0;
+      margin-bottom: 0.45rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #FDBA74;
+    }
+
+    .highlight-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .blog-article-body h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #F1F5F9;
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+      text-wrap: balance;
+    }
+
+    .blog-article-body h2 .section-num {
+      color: #FB923C;
+      font-size: 1rem;
+      font-family: var(--font-mono);
+    }
+
+    .blog-article-body h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #FDBA74;
+      margin-top: 1.85rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .blog-article-body p {
+      font-size: 1rem;
+      line-height: 1.85;
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
+    }
+
+    .blog-article-body ul,
+    .blog-article-body ol {
+      margin: 1rem 0 1.5rem 1.5rem;
+      color: var(--text-secondary);
+      line-height: 1.85;
+    }
+
+    .blog-article-body li {
+      margin-bottom: 0.55rem;
+    }
+
+    .blog-article-body strong {
+      color: #F1F5F9;
+      font-weight: 600;
+    }
+
+    .blog-article-lead a,
+    .blog-article-body a:not(.btn) {
+      color: #FDBA74;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .blog-article-lead a:hover,
+    .blog-article-body a:not(.btn):hover {
+      color: #FED7AA;
+    }
+
+    .blog-article-lead code,
+    .highlight-card code,
+    .blog-article-body code {
+      background: rgba(234, 88, 12, 0.14);
+      border: 1px solid rgba(251, 146, 60, 0.3);
+      border-radius: 4px;
+      padding: 0.15em 0.45em;
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      color: #FED7AA;
+    }
+
+    .blog-article-body figure {
+      margin: 1.5rem 0 2rem;
+    }
+
+    .blog-article-body figcaption {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    .blog-article-body pre {
+      background: #05080E;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 1.4rem 1.5rem;
+      overflow-x: auto;
+      margin: 0;
+    }
+
+    .blog-article-body pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: #CBD5E1;
+      font-size: 0.875rem;
+      line-height: 1.7;
+    }
+
+    .callout-box {
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.75rem 0;
+      border-left: 3px solid;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .callout-box.info {
+      background: rgba(99, 102, 241, 0.09);
+      border-color: #818CF8;
+    }
+
+    .callout-box.continuity {
+      background: rgba(16, 185, 129, 0.09);
+      border-color: #10B981;
+    }
+
+    .callout-icon {
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    .callout-box p {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.75;
+    }
+
+    .platform-pill {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 99px;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .platform-pill.gitlab {
+      background: rgba(234, 88, 12, 0.18);
+      border: 1px solid rgba(251, 146, 60, 0.45);
+      color: #FDBA74;
+    }
+
+    .platform-pill.github {
+      background: rgba(99, 102, 241, 0.18);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      color: #C7D2FE;
+    }
+
+    .platform-pill.registry {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      color: #6EE7B7;
+    }
+
+    /* Responsive Accessible Table (Container Query Card Stack + Keyboard Scroll Region) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      margin: 1.5rem 0 2rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .config-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.88rem;
+      --label-2: "Platform";
+      --label-3: "Official Location & Scope";
+    }
+
+    .config-table caption {
+      text-align: left;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 0.85rem 1rem 0.65rem;
+      font-weight: 500;
+      background: rgba(15, 23, 42, 0.5);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .config-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+    }
+
+    .config-table thead th {
+      background: #1B1528;
+      color: #FDBA74;
+      font-weight: 600;
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(251, 146, 60, 0.28);
+    }
+
+    .config-table td,
+    .config-table tbody th {
+      padding: 0.75rem 1rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: top;
+      text-align: left;
+      font-weight: 400;
+    }
+
+    .config-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      color: #F1F5F9;
+      font-weight: 600;
+      background: #0B1120;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .config-table tr:last-child td,
+    .config-table tr:last-child th {
+      border-bottom: none;
+    }
+
+    @container (width < 600px) {
+      .table-wrapper {
+        border: none;
+      }
+
+      .config-table,
+      .config-table thead,
+      .config-table tbody,
+      .config-table tr,
+      .config-table th,
+      .config-table td {
+        display: block;
+      }
+
+      .config-table caption {
+        background: transparent;
+        border-bottom: none;
+        padding-inline: 0;
+      }
+
+      .config-table thead {
+        display: none;
+      }
+
+      .config-table tr {
+        margin-block-end: 1rem;
+        border: 1px solid rgba(251, 146, 60, 0.24);
+        border-radius: 10px;
+        overflow: hidden;
+        background: rgba(15, 23, 42, 0.55);
+      }
+
+      .config-table tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: #1B1528;
+        border-bottom: 1px solid rgba(251, 146, 60, 0.22);
+      }
+
+      .config-table td:nth-child(2)::before {
+        content: var(--label-2) ": ";
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #FDBA74;
+        margin-bottom: 0.3rem;
+      }
+
+      .config-table td:nth-child(3)::before {
+        content: var(--label-3) ": ";
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #FDBA74;
+        margin-bottom: 0.3rem;
+      }
+    }
+
+    .article-cta {
+      background: linear-gradient(135deg, rgba(234, 88, 12, 0.08), rgba(99, 102, 241, 0.08));
+      border: 1px solid rgba(251, 146, 60, 0.3);
+      border-radius: 12px;
+      padding: 2.25rem;
+      margin-top: 3rem;
+      text-align: center;
+    }
+
+    .article-cta h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #FDBA74;
+      margin-top: 0;
+      margin-bottom: 0.75rem;
+    }
+
+    .article-cta p {
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .article-cta .btn {
+      text-decoration: none;
+    }
+
+    .article-cta .btn-primary {
+      color: #FFFFFF;
+    }
+
+    .article-cta .btn-secondary {
+      color: var(--text-color);
+    }
+
+    /* Light Mode Overrides */
+    html.light .blog-article-title {
+      background: linear-gradient(135deg, #0F172A, #9A3412, #EA580C);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    html.light .blog-divider {
+      border-top-color: rgba(15, 23, 42, 0.1);
+    }
+
+    html.light .blog-article-body h2,
+    html.light .blog-article-body strong,
+    html.light .config-table tbody th {
+      color: #0F172A;
+    }
+
+    html.light .blog-article-body h2 .section-num,
+    html.light .highlight-card h2,
+    html.light .article-cta h2,
+    html.light .config-table thead th {
+      color: #9A3412;
+    }
+
+    html.light .blog-article-body h3 {
+      color: #C2410C;
+    }
+
+    html.light .blog-article-lead a,
+    html.light .blog-article-body a:not(.btn) {
+      color: #9A3412;
+    }
+
+    html.light .blog-article-lead a:hover,
+    html.light .blog-article-body a:not(.btn):hover {
+      color: #7C2D12;
+    }
+
+    html.light .blog-article-lead code,
+    html.light .highlight-card code,
+    html.light .blog-article-body code {
+      background: rgba(194, 65, 12, 0.08);
+      border-color: rgba(194, 65, 12, 0.24);
+      color: #9A3412;
+    }
+
+    html.light .highlight-card {
+      background: rgba(248, 250, 252, 0.92);
+      border-color: rgba(194, 65, 12, 0.22);
+    }
+
+    html.light .callout-box.info {
+      background: rgba(99, 102, 241, 0.06);
+      border-color: #4F46E5;
+    }
+
+    html.light .callout-box.continuity {
+      background: rgba(16, 185, 129, 0.07);
+      border-color: #047857;
+    }
+
+    html.light .platform-pill.gitlab {
+      background: rgba(194, 65, 12, 0.1);
+      border-color: rgba(194, 65, 12, 0.35);
+      color: #9A3412;
+    }
+
+    html.light .platform-pill.github {
+      background: rgba(79, 70, 229, 0.1);
+      border-color: rgba(79, 70, 229, 0.35);
+      color: #3730A3;
+    }
+
+    html.light .platform-pill.registry {
+      background: rgba(4, 120, 87, 0.1);
+      border-color: rgba(4, 120, 87, 0.35);
+      color: #065F46;
+    }
+
+    html.light .config-table thead th {
+      background: #FFEDD5;
+      border-bottom-color: rgba(194, 65, 12, 0.24);
+    }
+
+    html.light .config-table tbody th {
+      background: #F8FAFC;
+      border-bottom-color: rgba(15, 23, 42, 0.08);
+    }
+
+    html.light .config-table td {
+      border-bottom-color: rgba(15, 23, 42, 0.08);
+    }
+
+    html.light .config-table tr {
+      background: #FFFFFF;
+      border-color: rgba(194, 65, 12, 0.22);
+    }
+
+    html.light .config-table td::before {
+      color: #9A3412;
+    }
+
+    html.light .article-cta {
+      background: linear-gradient(135deg, rgba(234, 88, 12, 0.06), rgba(79, 70, 229, 0.06));
+      border-color: rgba(194, 65, 12, 0.25);
+    }
+
+    @container (width < 600px) {
+      html.light .config-table tbody th {
+        background: #FFEDD5;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#article-heading" class="skip-link visually-hidden">Skip to article content</a>
+
+  <div class="glow-bg-grid" aria-hidden="true"></div>
+  <div class="glow-blob glow-blob-1" aria-hidden="true"></div>
+  <div class="glow-blob glow-blob-2" aria-hidden="true"></div>
+
+  <!-- Header / Navigation -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="../index.html" class="brand" id="nav-brand">
+        <img src="../assets/logo-without-text-200px.png" alt="" class="brand-logo" width="36" height="36">
+        <span class="brand-name">OpenCrawling</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html#features">Features</a></li>
+          <li><a href="../sdk.html">Java SDK</a></li>
+          <li><a href="../index.html#standard">Open Standard</a></li>
+          <li><a href="../index.html#getting-started">Quick Start</a></li>
+          <li><a href="../download.html">Download</a></li>
+          <li><a href="../mcp.html">MCP Server</a></li>
+          <li><a href="../observability.html">Observability</a></li>
+          <li><a href="../index.html#blog" class="active">Blog</a></li>
+          <li><a href="../comparison.html">Compare</a></li>
+          <li><a href="../deck/">Vision Deck</a></li>
+          <li><a href="../team.html">Team</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle color theme">
+          <svg class="sun-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="moon-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <a href="https://gitlab.com/opencrawling-group/opencrawling" target="_blank" rel="noopener noreferrer" class="github-btn" id="github-link">
+          <svg class="github-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="18" height="18"><path d="M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 0 1-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 0 1 4.82 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.49h8.1l2.44-7.51A.42.42 0 0 1 18.6 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.51L23 13.45a.84.84 0 0 1-.35.94z"/></svg>
+          <span>Star</span>
+        </a>
+        <button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="blog-article-wrapper">
+    <div class="back-link-wrapper">
+      <a href="../index.html#blog" class="back-link">&larr; Back to Blog Articles</a>
+    </div>
+
+    <header class="blog-hero">
+      <div class="blog-meta">
+        <span class="blog-category-badge">Project Update</span>
+        <time class="blog-meta-date" datetime="2026-11-30">November 30, 2026</time>
+        <span class="blog-meta-read">6 min read</span>
+      </div>
+      <h1 id="article-heading" tabindex="-1" class="blog-article-title">Project Update: Core Repository Hosting on GitLab &amp; Continuity Across Our GitHub Companion Ecosystem</h1>
+      <p class="blog-article-lead">
+        We want to share a clear infrastructure update with our community, contributors, and enterprise adopters. Our primary repository (<code>opencrawling/opencrawling</code>) is currently experiencing an availability issue on GitHub, and our maintainers are actively working with GitHub Support to understand and resolve it. To keep development, CI/CD, documentation, and releases running without interruption in the meantime, we have migrated the core OpenCrawling repository to <strong>GitLab</strong> at <a href="https://gitlab.com/opencrawling-group/opencrawling" target="_blank" rel="noopener noreferrer">gitlab.com/opencrawling-group/opencrawling</a>—while our companion repositories, including this website, the <strong>Open Ingestion Standard</strong>, and our <strong>Homebrew Tap</strong>, continue operating normally on GitHub.
+      </p>
+    </header>
+
+    <div class="highlight-grid">
+      <div class="highlight-card">
+        <h2>Core Codebase on GitLab</h2>
+        <p>Full Git history, release tags, Wiki documentation, Issues, Merge Requests, Container Registry, and CI/CD pipelines are live and verified on GitLab.</p>
+      </div>
+      <div class="highlight-card">
+        <h2>GitHub Support Inquiry</h2>
+        <p>We are collaborating constructively through official GitHub Support channels to clarify the status of the core repository and determine next steps.</p>
+      </div>
+      <div class="highlight-card">
+        <h2>Companion Repos on GitHub</h2>
+        <p><code>opencrawling.github.io</code>, <code>open-ingestion-standard</code>, and <code>homebrew-tap</code> remain hosted on GitHub under <code>github.com/opencrawling</code>.</p>
+      </div>
+      <div class="highlight-card">
+        <h2>Uninterrupted Releases</h2>
+        <p>Stable GA builds (<code>v1.0.4</code>), nightly Release Candidates, Docker Hub, Maven Central, PyPI, and our Download Center continue working seamlessly.</p>
+      </div>
+    </div>
+
+    <hr class="blog-divider">
+
+    <article class="blog-article-body">
+      <h2><span class="section-num">01. </span>Current Status &amp; Working With GitHub Support</h2>
+      <p>
+        OpenCrawling has grown rapidly over the past several months across connectors, SDKs, nightly Release Candidates, and community participation. Recently, our primary source repository (<code>opencrawling/opencrawling</code>) became unavailable on GitHub.
+      </p>
+      <p>
+        We have opened an official support ticket and are working patiently and constructively with <strong>GitHub Support</strong> to understand the root cause and resolve the issue. Because we value our long-standing presence on GitHub—and continue to host our public website (<a href="https://github.com/opencrawling/opencrawling.github.io" target="_blank" rel="noopener noreferrer">opencrawling.github.io</a>), the vendor-neutral <a href="https://github.com/opencrawling/open-ingestion-standard" target="_blank" rel="noopener noreferrer">Open Ingestion Standard</a>, and our <a href="https://github.com/opencrawling/homebrew-tap" target="_blank" rel="noopener noreferrer">Homebrew Tap</a> there—we want to ensure the review progresses smoothly through proper channels.
+      </p>
+      <p>
+        At the same time, enterprise users, contributors, and downstream projects depend on reliable access to source code, issue tracking, security advisories, and nightly builds every day. As a standard open-source continuity measure while we await further details from GitHub Support, we migrated the core OpenCrawling monorepo to <strong>GitLab</strong>. Every commit, tag, release artifact, and documentation page has been preserved intact under the <strong>Apache License 2.0</strong>.
+      </p>
+
+      <div class="callout-box continuity">
+        <span class="callout-icon" aria-hidden="true">&#9989;</span>
+        <p><strong>No Code or History Was Lost:</strong> The complete Git commit history, Stable GA release <code>v1.0.4</code>, automated nightly Release Candidates (<code>v1.0.5-rc.*</code>), full Wiki documentation, container images, and security verification artifacts are all publicly accessible and continuously updated on GitLab.</p>
+      </div>
+
+      <h2><span class="section-num">02. </span>Where to Find Every OpenCrawling Resource</h2>
+      <p>
+        OpenCrawling now operates with a clear, well-documented multi-platform layout so contributors and operators know exactly where each component lives. All links across <a href="../index.html">opencrawling.org</a>, the <a href="../download.html">Download Center</a>, and our technical documentation have already been updated to reflect these canonical endpoints:
+      </p>
+
+      <div tabindex="0" role="region" aria-labelledby="resource-directory-caption" class="table-wrapper">
+        <table class="config-table">
+          <caption id="resource-directory-caption">Canonical hosting locations for OpenCrawling repositories, documentation, and distribution registries</caption>
+          <thead>
+            <tr>
+              <th scope="col">Component / Resource</th>
+              <th scope="col">Platform</th>
+              <th scope="col">Official Location &amp; Scope</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Core Platform Monorepo</th>
+              <td><span class="platform-pill gitlab">GitLab</span></td>
+              <td><a href="https://gitlab.com/opencrawling-group/opencrawling" target="_blank" rel="noopener noreferrer">gitlab.com/opencrawling-group/opencrawling</a> — Core engine, all repository &amp; output connectors, Admin UI, MCP Server, CLI, SDKs, Issues, and Merge Requests.</td>
+            </tr>
+            <tr>
+              <th scope="row">Technical Wiki</th>
+              <td><span class="platform-pill gitlab">GitLab Wiki</span></td>
+              <td><a href="https://gitlab.com/opencrawling-group/opencrawling/-/wikis/home" target="_blank" rel="noopener noreferrer">GitLab Project Wiki</a> — Connector guides, VM/Bare-Metal installation docs, CLI reference, and architecture notes.</td>
+            </tr>
+            <tr>
+              <th scope="row">Releases &amp; Nightly RCs</th>
+              <td><span class="platform-pill gitlab">GitLab</span></td>
+              <td><a href="https://gitlab.com/opencrawling-group/opencrawling/-/releases" target="_blank" rel="noopener noreferrer">GitLab Releases</a> &amp; <a href="../download.html">opencrawling.org/download.html</a> — Distribution ZIPs, JARs, PDF guides, and SHA-256 / Cosign bundles (synced automatically via GitHub Actions).</td>
+            </tr>
+            <tr>
+              <th scope="row">Project Website (<code>opencrawling.org</code>)</th>
+              <td><span class="platform-pill github">GitHub Pages</span></td>
+              <td><a href="https://github.com/opencrawling/opencrawling.github.io" target="_blank" rel="noopener noreferrer">github.com/opencrawling/opencrawling.github.io</a> — Official website, blog announcements, interactive simulator, vision deck, and Download Center.</td>
+            </tr>
+            <tr>
+              <th scope="row">Open Ingestion Standard (OIS)</th>
+              <td><span class="platform-pill github">GitHub</span></td>
+              <td><a href="https://github.com/opencrawling/open-ingestion-standard" target="_blank" rel="noopener noreferrer">github.com/opencrawling/open-ingestion-standard</a> — Vendor-neutral OIS JSON schemas, manifesto, RFCs, and specification roadmap.</td>
+            </tr>
+            <tr>
+              <th scope="row">Homebrew Tap (<code>oc</code> CLI)</th>
+              <td><span class="platform-pill github">GitHub</span></td>
+              <td><a href="https://github.com/opencrawling/homebrew-tap" target="_blank" rel="noopener noreferrer">github.com/opencrawling/homebrew-tap</a> — Official macOS &amp; Linux Homebrew tap (<code>brew tap opencrawling/tap</code>).</td>
+            </tr>
+            <tr>
+              <th scope="row">Container Images</th>
+              <td><span class="platform-pill registry">Docker Hub &amp; GitLab</span></td>
+              <td><code>opencrawling/*</code> on Docker Hub (stable production stacks) and <code>registry.gitlab.com/opencrawling-group/opencrawling/*</code> (GA, <code>:rc</code>, and <code>:edge</code> images).</td>
+            </tr>
+            <tr>
+              <th scope="row">Java &amp; Python SDK Packages</th>
+              <td><span class="platform-pill registry">Maven Central &amp; PyPI</span></td>
+              <td><code>org.opencrawling.*</code> on <a href="https://central.sonatype.com/artifact/org.opencrawling.archetypes/opencrawling-connector-archetypes" target="_blank" rel="noopener noreferrer">Maven Central</a> and <code>opencrawling-sdk</code> on PyPI — coordinates and publishing remain unchanged.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2><span class="section-num">03. </span>Updating Your Local Clone &amp; Developer Workflows</h2>
+      <p>
+        If you already have a local checkout of the core repository, you do not need to re-clone from scratch. Simply point your Git <code>origin</code> remote to GitLab and fetch the latest tags and branches:
+      </p>
+
+      <figure>
+        <figcaption id="git-remote-caption">Point an existing local checkout of OpenCrawling to GitLab</figcaption>
+        <pre role="region" aria-labelledby="git-remote-caption" tabindex="0"><code class="language-bash"># Option A: Update origin using HTTPS
+git remote set-url origin https://gitlab.com/opencrawling-group/opencrawling.git
+
+# Option B: Update origin using SSH
+git remote set-url origin git@gitlab.com:opencrawling-group/opencrawling.git
+
+# Verify the updated remote and synchronize branches &amp; tags
+git remote -v
+git fetch --all --tags
+git pull origin main</code></pre>
+      </figure>
+
+      <h3>Fresh Clone &amp; Local Quick Start</h3>
+      <p>
+        For new contributors or fresh developer environments, clone directly from GitLab and run the standard build and Docker Compose helper scripts:
+      </p>
+
+      <figure>
+        <figcaption id="fresh-clone-caption">Clone the core repository from GitLab and launch the local decoupled stack</figcaption>
+        <pre role="region" aria-labelledby="fresh-clone-caption" tabindex="0"><code class="language-bash">git clone https://gitlab.com/opencrawling-group/opencrawling.git
+cd opencrawling
+./run.sh build
+./run.sh decoupled:up</code></pre>
+      </figure>
+
+      <h3>Container Deployments &amp; Pre-Built Stacks</h3>
+      <p>
+        Production deployments pulling <code>opencrawling/*</code> images from Docker Hub require no image-name changes. If your automation downloads <code>docker-compose-decoupled-dockerhub.yml</code> directly from source or pulls <code>:edge</code> / <code>:rc</code> container images from our secondary registry, update the raw URL and registry host as shown below:
+      </p>
+
+      <figure>
+        <figcaption id="docker-update-caption">Updated Docker Compose download URL and GitLab Container Registry pull examples</figcaption>
+        <pre role="region" aria-labelledby="docker-update-caption" tabindex="0"><code class="language-bash"># Download the decoupled Docker Hub stack from GitLab
+curl -fsSL -O https://gitlab.com/opencrawling-group/opencrawling/-/raw/main/docker-compose-decoupled-dockerhub.yml
+docker compose -f docker-compose-decoupled-dockerhub.yml up -d
+
+# Pull CLI or edge images directly from GitLab Container Registry
+docker pull registry.gitlab.com/opencrawling-group/opencrawling/oc-cli:latest
+docker pull registry.gitlab.com/opencrawling-group/opencrawling/oc-mcp-server:edge</code></pre>
+      </figure>
+
+      <h3>No Changes Required for Companion Tools &amp; Packages</h3>
+      <ul>
+        <li><strong>Homebrew CLI:</strong> <code>brew tap opencrawling/tap &amp;&amp; brew install opencrawling/tap/oc</code> continues to work via our GitHub-hosted tap.</li>
+        <li><strong>Java Client SDK &amp; Connector Archetypes:</strong> Maven Central coordinates under <code>org.opencrawling</code> are completely unaffected.</li>
+        <li><strong>Python Client SDK:</strong> <code>pip install opencrawling-sdk</code> on PyPI continues as usual.</li>
+        <li><strong>Open Ingestion Standard (OIS):</strong> Schema references, RFCs, and discussions stay on <a href="https://github.com/opencrawling/open-ingestion-standard" target="_blank" rel="noopener noreferrer">github.com/opencrawling/open-ingestion-standard</a>.</li>
+      </ul>
+
+      <h2><span class="section-num">04. </span>CI/CD, Supply-Chain Security &amp; Artifact Verification</h2>
+      <p>
+        Preserving OpenCrawling's supply-chain integrity was our highest priority during the move. Our modular <strong>GitLab CI/CD</strong> pipelines are already fully operational, running multi-arch Docker builds, Trivy container and dependency scans, automated dependency updates via Renovate, continuous <strong>OpenSSF Scorecard</strong> checks, and scheduled midnight CET/CEST Release Candidate builds.
+      </p>
+      <p>
+        Our <a href="../download.html">Download Center</a> on <code>opencrawling.org</code> bridges both platforms cleanly: a scheduled GitHub Actions workflow in <code>opencrawling.github.io</code> synchronizes the latest Stable GA and nightly RC metadata directly from GitLab Releases into <code>data/releases.json</code> so operators always have a single, reliable download portal.
+      </p>
+      <p>
+        If you verify release checksums with <strong>Cosign / Sigstore</strong> in automated pipelines, please note that the keyless OIDC issuer and workflow identity now reference GitLab CI:
+      </p>
+
+      <figure>
+        <figcaption id="cosign-verify-caption">Verify OpenCrawling release checksums with Cosign keyless OIDC verification for GitLab CI</figcaption>
+        <pre role="region" aria-labelledby="cosign-verify-caption" tabindex="0"><code class="language-bash">cosign verify-blob \
+  --bundle SHA256SUMS.txt.sigstore.json \
+  --certificate-oidc-issuer https://gitlab.com \
+  --certificate-identity-regexp '^https://gitlab\.com/opencrawling-group/opencrawling//\.gitlab-ci\.yml@' \
+  SHA256SUMS.txt
+
+sha256sum -c SHA256SUMS.txt --ignore-missing</code></pre>
+      </figure>
+
+      <h2><span class="section-num">05. </span>Contributing &amp; Staying Connected</h2>
+      <p>
+        OpenCrawling remains as active and welcoming to contributors as ever:
+      </p>
+      <ul>
+        <li><strong>Core Engine Issues &amp; Merge Requests:</strong> Report bugs, propose connectors, or submit contributions via <a href="https://gitlab.com/opencrawling-group/opencrawling/-/issues" target="_blank" rel="noopener noreferrer">GitLab Issues</a> and <a href="https://gitlab.com/opencrawling-group/opencrawling/-/merge_requests" target="_blank" rel="noopener noreferrer">Merge Requests</a>.</li>
+        <li><strong>Open Ingestion Standard &amp; Website Contributions:</strong> Continue opening issues and pull requests on GitHub for <a href="https://github.com/opencrawling/open-ingestion-standard" target="_blank" rel="noopener noreferrer">open-ingestion-standard</a> and <a href="https://github.com/opencrawling/opencrawling.github.io" target="_blank" rel="noopener noreferrer">opencrawling.github.io</a>.</li>
+        <li><strong>Security Disclosures:</strong> Please follow our coordinated vulnerability disclosure policy in <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>.</li>
+        <li><strong>Community Chat &amp; Direct Support:</strong> Connect with the core team in our <a href="https://join.slack.com/t/opencrawling/shared_invite/zt-43r2anb6q-YLoBsOrxCCcBWU5Up3P1rw" target="_blank" rel="noopener noreferrer">Slack Community</a> or email us at <a href="mailto:info@opencrawling.org">info@opencrawling.org</a>.</li>
+      </ul>
+
+      <div class="callout-box info">
+        <span class="callout-icon" aria-hidden="true">&#128227;</span>
+        <p><strong>What Happens Next:</strong> We will keep the community informed here on the blog and in Slack as soon as we have additional information from GitHub Support. Thank you for your patience, trust, and continued support of open-source enterprise AI ingestion.</p>
+      </div>
+
+      <div class="article-cta">
+        <h2>Continue Building With OpenCrawling</h2>
+        <p>Explore the core repository on GitLab, download verified GA and nightly RC releases, or collaborate on the Open Ingestion Standard on GitHub.</p>
+        <div class="cta-buttons">
+          <a href="https://gitlab.com/opencrawling-group/opencrawling" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Explore Core Repo on GitLab &rarr;</a>
+          <a href="../download.html" class="btn btn-secondary">Visit Download Center</a>
+          <a href="https://github.com/opencrawling/open-ingestion-standard" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">OIS Specification on GitHub</a>
+          <a href="https://join.slack.com/t/opencrawling/shared_invite/zt-43r2anb6q-YLoBsOrxCCcBWU5Up3P1rw" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Join Slack Community</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <img src="../assets/logo-without-text-200px.png" alt="" class="footer-logo" width="32" height="32">
+        <span>OpenCrawling&reg;</span>
+      </div>
+      <div class="footer-info">
+        <p>Distributed under the <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.</p>
+        <p>OpenCrawling&reg; is a registered trademark of the OpenCrawling Organization. View our <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/TRADEMARK.md" target="_blank" rel="noopener noreferrer">Trademark Policy</a>.</p>
+        <p>&copy; 2026 OpenCrawling Organization. Built with passion for open-source enterprise AI. Contact: <a href="mailto:info@opencrawling.org">info@opencrawling.org</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../js/main.js"></script>
+</body>
+</html>
