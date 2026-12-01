@@ -228,6 +228,18 @@
   .channel-panels-stack > [role="tabpanel"] {
     grid-area: 1 / 1;
     min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    position: relative;
+    z-index: 1;
+  }
+
+  .channel-panels-stack > [role="tabpanel"][hidden] {
+    align-self: start;
+    pointer-events: none;
+    z-index: 0;
   }
 
   /* Padding, border and background live on the inner wrapper, never on [role="tabpanel"] */
