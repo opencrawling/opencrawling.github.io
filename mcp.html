@@ -157,7 +157,7 @@
     /* Feature Grid */
     .mcp-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
       gap: 2rem;
       margin-bottom: 5rem;
     }
@@ -288,7 +288,7 @@
     /* Tool Reference Cards */
     .tools-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 2rem;
       margin-bottom: 5rem;
     }
@@ -297,9 +297,11 @@
       background: light-dark(rgba(255, 255, 255, 0.92), rgba(15, 23, 42, 0.5));
       border: 1px solid light-dark(rgba(15, 23, 42, 0.12), var(--card-border));
       border-radius: 16px;
-      padding: 2rem;
+      padding: clamp(1.25rem, 3vw, 2rem);
       box-shadow: light-dark(0 4px 20px rgba(15, 23, 42, 0.06), none);
       backdrop-filter: blur(12px);
+      min-inline-size: 0;
+      max-inline-size: 100%;
     }
 
     .tool-header {
@@ -315,8 +317,11 @@
 
     .tool-name-tag {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 0.75rem;
+      min-inline-size: 0;
+      max-inline-size: 100%;
     }
 
     .tool-name {
@@ -324,6 +329,7 @@
       font-size: 1.25rem;
       font-weight: 700;
       color: light-dark(#0E7490, var(--cyan-color));
+      overflow-wrap: anywhere;
     }
 
     .tool-badge {
@@ -428,6 +434,15 @@
       font-size: 0.92rem;
     }
 
+    @media (max-width: 768px) {
+      .params-table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        max-inline-size: 100%;
+      }
+    }
+
     .params-table th, .params-table td {
       padding: 0.75rem 1rem;
       text-align: left;
@@ -480,7 +495,7 @@
 
     .test-steps-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
       gap: 1.2rem;
       margin-top: 1.5rem;
     }

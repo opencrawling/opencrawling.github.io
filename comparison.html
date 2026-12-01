@@ -333,7 +333,7 @@
       color: var(--text-color);
       line-height: 1.5;
       flex: 1;
-      min-width: 260px;
+      min-width: min(260px, 100%);
     }
 
     .duel-verdict-text strong {
@@ -382,7 +382,8 @@
 
     .matrix-search-wrap {
       position: relative;
-      min-width: 260px;
+      min-width: min(260px, 100%);
+      max-inline-size: 100%;
     }
 
     .matrix-search-input {
@@ -793,25 +794,28 @@
 
     @media (max-width: 960px) {
       .duel-arena {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .duel-vs-divider {
         padding: 0.25rem 0;
       }
       .details-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
     @media (max-width: 640px) {
       .pillars-strip {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .quiz-container {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .duel-section {
         padding: 1.5rem;
+      }
+      li code {
+        overflow-wrap: anywhere;
       }
     }
   </style>
