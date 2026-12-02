@@ -67,7 +67,7 @@ const ARCH_DETAILS = {
   },
   outputs: {
     title: "Outputs: Vector Stores, Parquet Bridges, ECM Archives, Lakehouses & Migration Sinks",
-    desc: "Persists payloads according to the job pipeline mode. In RAG mode (default), writes precomputed vectors and chunks into vector engines: Hyland Content Innovation Cloud (HXP multipart document archival and versioning), Hyland OpenArch (Parquet Vector Bridge conforming to embedding.avsc), Apache SeaTunnel (100+ sink fan-out), Luxir, Apache Solr 10, Vespa, pgvector, Milvus, Qdrant, Elasticsearch 8.x/9.x, or OpenSearch 2.x/3.x. In Lakehouse mode, writes structured Parquet tables into Apache Iceberg with ACID snapshot commits, REST/Hive/Glue catalogs, and dynamic schema evolution. In Enterprise ECM Archival & Migration modes, archives governed documents, typed descriptors, electronic files (Akten), Zero-Trust OIS ACLs, and zero-copy Blueline SOAP content links into SER Group Doxis 4 (CSB REST API 14.4.1 via DoxisStoreWriterConsumer with read-back verify & rollback), replicates hierarchies and native ACEs into Alfresco Content Services (ACS) via REST API v1, or streams bit-for-bit binaries and OIS metadata sidecars into Amazon S3 and Apache Ozone (ofs RPC / S3G) without vectorization overhead."
+    desc: "Persists payloads according to the job pipeline mode. In RAG mode (default), writes precomputed vectors and chunks into vector engines: Hyland Content Innovation Cloud (HXP multipart document archival and versioning), Hyland OpenArch (Parquet Vector Bridge conforming to embedding.avsc), Apache SeaTunnel (100+ sink fan-out), Luxir, Apache Solr 10, Vespa, pgvector, Milvus, Qdrant, Elasticsearch 8.x/9.x, or OpenSearch 2.x/3.x. In Lakehouse mode, writes structured Parquet tables into Apache Iceberg with ACID snapshot commits, REST/Hive/Glue catalogs, and dynamic schema evolution. In Enterprise ECM Archival & Migration modes, archives governed documents, typed descriptors, electronic files (Akten), Zero-Trust OIS ACLs, and zero-copy Blueline SOAP content links into SER Group Doxis 4 (CSB REST API 14.4.1 via DoxisStoreWriterConsumer with read-back verify & rollback), replicates hierarchies and native ACEs into Alfresco Content Services (ACS) via REST API v1, or streams bit-for-bit binaries and OIS metadata sidecars (.ois.json) into Amazon S3, Apache Ozone (ofs RPC / S3G), or local/NFS/SMB File Systems (atomic temp-file writes, SHA-256 read-back verification, POSIX/NTFS/NFSv4 ACLs, and finished-marker sidecars) without vectorization overhead."
   },
   ui: {
     title: "Vite + React Admin Dashboard",
@@ -568,6 +568,8 @@ function initSimulator() {
     addLog(`[INFO] Starting ingestion job. Source: [${sourceKey.toUpperCase()}], Target Store: [${destName}]`, "info");
     if (destKey === 'doxis') {
       addLog(`[ARCHIVAL] Pipeline configured for Doxis 4 ECM Archival (DoxisStoreWriterConsumer reading 'opencrawling-documents' directly). ContentPlanner evaluates metadata before opening Claim-Check streams (LazyInputStream); text extraction and vector embedding are bypassed.`, "warn");
+    } else if (destKey === 'filesystem') {
+      addLog(`[MIGRATION] Pipeline configured for File System Archive Output (FileSystemMigrationWriterConsumer reading 'opencrawling-documents' with 1 record/poll & 60m max.poll.interval.ms). Bit-for-bit atomic writes with SHA-256 verification and .ois.json sidecars; chunking and embedding are bypassed.`, "warn");
     } else if (destKey === 'ozone' || destKey === 's3' || destKey === 'alfresco') {
       const destLabel = destKey === 's3' ? 'Amazon S3' : (destKey === 'alfresco' ? 'Alfresco Content Services' : 'Apache Ozone');
       addLog(`[MIGRATION] Pipeline execution mode set to [MIGRATION] for ${destLabel}. Text extraction, narrativization, chunking, and embedding will be bypassed.`, "warn");
@@ -614,6 +616,33 @@ function initSimulator() {
           addLog(`[SECURITY] DoxisAclMapper (Zero-Trust OIS): Mapped ACEs [${file.acls.join(', ')}] to CSB Document/Record permissions (VIEW_DOCUMENT_CONTENTS, grant-connector-user=true).`, "info");
           await sleep(700);
           addLog(`[SUCCESS] Archived '${file.name}' into Doxis 4 ECM with read-back verification and OIS ACLs (POST /logout on job completion).`, "success");
+        }
+        await sleep(1000);
+
+        stationKafka.classList.remove('active');
+        stationVector.classList.remove('active');
+        await sleep(500);
+        continue;
+      }
+
+      if (destKey === 'filesystem') {
+        addLog(`[MIGRATION] Archive Output fast-path active (pipelineMode=migration). FileSystemMigrationWriterConsumer consuming 'opencrawling-documents' (group: opencrawling-filesystem-migration-group), bypassing chunking and vector embedding.`, "warn");
+        await sleep(700);
+
+        stationVector.classList.add('active');
+        const isDeleteTombstone = file.name.includes('DELETE Tombstone') || file.size === '0 B';
+        if (isDeleteTombstone) {
+          addLog(`[PROCESS] FileSystemOutputConnector: Verified document ownership in .opencrawling/ index and moved target file + .ois.json sidecar to .opencrawling/trash/<timestamp>/ (tombstone-action=TRASH).`, "process");
+          await sleep(800);
+          addLog(`[SUCCESS] Processed OIS DELETE tombstone for '${file.name}' in File System archive cleanly.`, "success");
+        } else {
+          addLog(`[PROCESS] FileSystemLayout (path-strategy=HIERARCHICAL): Resolved OS-safe UTF-8 path (<=255 B) inside root-path '/mnt/archive/migration' (symlink confinement checked), passed min-free-bytes & skip-unchanged=CHECKSUM guards.`, "process");
+          await sleep(800);
+          addLog(`[PROCESS] FileSystemOutputConnector: Streamed '${file.name}' (${file.size}) outside path lock to '.oc-*.part' (1 MiB buffer), computed SHA-256 on the fly, fsynced, atomically moved into place with directory sync, and passed verify-mode=FULL read-back check.`, "process");
+          await sleep(800);
+          addLog(`[SECURITY] FileSystemAclApplier & OIS Sidecar: Applied file attributes and wrote finished-marker sidecar '${file.name}.ois.json' last with fail-closed ACLs [${file.acls.join(', ')}] and SHA-256 recorded in run ledger.`, "info");
+          await sleep(700);
+          addLog(`[SUCCESS] Archived '${file.name}' bit-for-bit with verified SHA-256 and Zero-Trust OIS sidecar into File System successfully.`, "success");
         }
         await sleep(1000);
 

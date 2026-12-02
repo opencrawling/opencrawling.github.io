@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>Bit-for-Bit Local, NFS &amp; SMB Archival, Atomic Writes &amp; OIS Sidecars: Announcing the File System Output Connector - OpenCrawling</title>
+  <meta name="description" content="Discover OpenCrawling's native File System Output Connector (oc-filesystem-output-connector). Archive enterprise documents bit-for-bit onto local disks, NFS exports, or SMB/CIFS shares with atomic writes, SHA-256 verification, finished-marker OIS sidecars, large-file streaming, versioning, tombstones, and POSIX/NTFS/NFSv4 ACLs.">
+  <meta name="keywords" content="file system output connector, oc-filesystem-output-connector, NFS migration, SMB CIFS archival, atomic file writes, SHA-256 verification, OIS sidecar, open ingestion standard, POSIX ACL, NTFS ACL, NFSv4 ACL, ECM migration landing zone, opencrawling, java 25, spring boot 4">
+  <meta name="author" content="OpenCrawling Core Team">
+  <link rel="canonical" href="https://opencrawling.org/blog/introducing-filesystem-output-connector.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://opencrawling.org/blog/introducing-filesystem-output-connector.html">
+  <meta property="og:title" content="Bit-for-Bit Local, NFS &amp; SMB Archival, Atomic Writes &amp; OIS Sidecars: Announcing the File System Output Connector">
+  <meta property="og:description" content="Archive crawled enterprise content bit-for-bit onto local disks, NFS exports, and SMB shares with atomic temp-file writes, SHA-256 verification, OIS sidecars, large-file optimizations, and POSIX/NTFS/NFSv4 ACLs.">
+  <meta property="og:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://opencrawling.org/blog/introducing-filesystem-output-connector.html">
+  <meta property="twitter:title" content="Bit-for-Bit Local, NFS &amp; SMB Archival, Atomic Writes &amp; OIS Sidecars: Announcing the File System Output Connector">
+  <meta property="twitter:description" content="Archive crawled enterprise content bit-for-bit onto local disks, NFS exports, and SMB shares with atomic temp-file writes, SHA-256 verification, OIS sidecars, large-file optimizations, and POSIX/NTFS/NFSv4 ACLs.">
+  <meta property="twitter:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230D9488' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z'/%3E%3C/svg%3E">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Bit-for-Bit Local, NFS & SMB Archival, Atomic Writes & OIS Sidecars: Announcing the File System Output Connector",
+    "description": "Discover OpenCrawling's native File System Output Connector (oc-filesystem-output-connector). Archive enterprise documents bit-for-bit onto local disks, NFS exports, or SMB/CIFS shares with atomic writes, SHA-256 verification, finished-marker OIS sidecars, large-file streaming, versioning, tombstones, and POSIX/NTFS/NFSv4 ACLs.",
+    "datePublished": "2026-12-02",
+    "author": { "@type": "Organization", "name": "OpenCrawling Core Team" },
+    "publisher": { "@type": "Organization", "name": "OpenCrawling", "logo": { "@type": "ImageObject", "url": "https://opencrawling.org/assets/logo-without-text-200px.png" } },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://opencrawling.org/blog/introducing-filesystem-output-connector.html" }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .visually-hidden:where(:not(:focus-within, :active)) { position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important; }
+    .skip-link:focus { position: fixed; top: 1rem; left: 1rem; z-index: 2000; padding: 0.75rem 1.25rem; border-radius: 8px; background: #0D9488; color: #FFFFFF; font-weight: 600; text-decoration: none; outline: 3px solid #2DD4BF; outline-offset: 2px; }
+    .blog-article-wrapper { max-width: 840px; margin: 0 auto; padding: 6rem 2rem 4rem; overflow-wrap: break-word; }
+    .blog-hero { margin-bottom: 3rem; }
+    .blog-meta { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .blog-category-badge { font-size: 0.75rem; font-weight: 700; padding: 0.35rem 0.9rem; border-radius: 99px; background: linear-gradient(135deg, #0F766E, #06B6D4); color: #FFFFFF; letter-spacing: 0.05em; text-transform: uppercase; }
+    .blog-meta-date, .blog-meta-read { font-size: 0.875rem; color: var(--text-muted); }
+    .blog-article-title { font-size: clamp(2rem, 1.2rem + 3vw, 3rem); font-weight: 800; line-height: 1.15; text-wrap: balance; background: linear-gradient(135deg, #F8FAFC, #5EEAD4, #38BDF8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1.5rem; }
+    .blog-article-lead { font-size: 1.125rem; line-height: 1.8; text-wrap: pretty; color: var(--text-secondary); border-left: 3px solid #14B8A6; padding-left: 1.25rem; margin-bottom: 2.5rem; }
+    .blog-divider { border: none; border-top: 1px solid rgba(255,255,255,0.07); margin: 2.5rem 0; }
+    .blog-article-body h2 { font-size: 1.55rem; font-weight: 700; line-height: 1.25; text-wrap: balance; color: #F1F5F9; margin-top: 2.5rem; margin-bottom: 1rem; }
+    .blog-article-body h2 .section-num { color: #2DD4BF; font-size: 1rem; }
+    .blog-article-body h3 { font-size: 1.15rem; font-weight: 600; line-height: 1.35; text-wrap: balance; color: #5EEAD4; margin-top: 1.8rem; margin-bottom: 0.75rem; }
+    .blog-article-body p { font-size: 1rem; line-height: 1.85; text-wrap: pretty; color: var(--text-secondary); margin-bottom: 1.25rem; }
+    .blog-article-body ul, .blog-article-body ol { margin: 1rem 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.85; }
+    .blog-article-body li { margin-bottom: 0.5rem; text-wrap: pretty; }
+    .blog-article-body strong { color: #F1F5F9; font-weight: 600; }
+    .blog-article-body code { background: rgba(20,184,166,0.12); border: 1px solid rgba(20,184,166,0.3); border-radius: 4px; padding: 0.15em 0.45em; font-family: var(--font-mono); font-size: 0.88em; color: #99F6E4; overflow-wrap: anywhere; }
+    .blog-article-body pre { background: #05080E; border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 1.5rem; overflow-x: auto; margin: 1.5rem 0 2rem; position: relative; }
+    .blog-article-body pre code { background: transparent; border: none; padding: 0; color: #94A3B8; font-size: 0.875rem; line-height: 1.7; overflow-wrap: normal; }
+    .callout-box { border-radius: 10px; padding: 1.25rem 1.5rem; margin: 1.75rem 0; border-left: 3px solid; display: flex; gap: 1rem; align-items: flex-start; }
+    .callout-box.info { background: rgba(20,184,166,0.07); border-color: #14B8A6; }
+    .callout-box.tip { background: rgba(6,182,212,0.06); border-color: #06B6D4; }
+    .callout-box.warning { background: rgba(245,158,11,0.06); border-color: #F59E0B; }
+    .callout-box.success { background: rgba(16,185,129,0.06); border-color: #10B981; }
+    .callout-icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 0.1rem; }
+    .callout-box p { margin: 0; font-size: 0.95rem; }
+    .arch-flow-diagram { background: #080D18; border: 1px solid rgba(20,184,166,0.28); border-radius: 12px; padding: 2rem; margin: 2rem 0; text-align: center; }
+    .arch-flow-diagram .flow-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: #5EEAD4; font-weight: 700; margin-bottom: 1.5rem; }
+    .flow-nodes { display: flex; align-items: center; justify-content: center; gap: 0.6rem; flex-wrap: wrap; }
+    .flow-node { background: #0F172A; border: 1.5px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 0.65rem 1rem; font-size: 0.82rem; color: #CBD5E1; max-width: 100%; }
+    .flow-node.highlight { border-color: #14B8A6; color: #CCFBF1; background: rgba(20,184,166,0.14); font-weight: 600; }
+    .flow-node.accent { border-color: #38BDF8; color: #7DD3FC; background: rgba(56,189,248,0.12); font-weight: 600; }
+    .flow-arrow { color: #64748B; font-size: 1rem; }
+    .back-link-wrapper { margin-bottom: 2.5rem; }
+    .back-link { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--text-muted); text-decoration: none; min-block-size: 24px; transition: color 0.2s ease; }
+    .back-link:hover { color: #5EEAD4; }
+    .article-cta { background: rgba(20,184,166,0.06); border: 1px solid rgba(20,184,166,0.28); border-radius: 12px; padding: 2rem; margin-top: 3rem; text-align: center; }
+    .article-cta h2 { font-size: 1.35rem; font-weight: 700; color: #5EEAD4; margin-top: 0; margin-bottom: 0.75rem; }
+    .article-cta p { color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .table-wrapper { overflow-x: auto; max-inline-size: 100%; margin: 1.5rem 0 2rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.07); }
+    .table-wrapper:focus-visible { outline: 2px solid #2DD4BF; outline-offset: 2px; }
+    .config-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; }
+    .config-table caption { padding: 0.75rem 1rem; text-align: left; font-size: 0.85rem; font-weight: 600; color: #5EEAD4; background: rgba(20,184,166,0.06); border-bottom: 1px solid rgba(20,184,166,0.18); }
+    .config-table thead { position: sticky; inset-block-start: 0; z-index: 1; }
+    .config-table th { background: rgba(20,184,166,0.1); color: #5EEAD4; font-weight: 600; text-wrap: balance; padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid rgba(20,184,166,0.25); }
+    .config-table tbody th { background: rgba(15,23,42,0.75); color: #E2E8F0; font-weight: 600; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: top; }
+    .config-table td { padding: 0.65rem 1rem; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: top; }
+    .config-table td code, .config-table tbody th code { font-size: 0.82em; }
+    .config-table tr:last-child td, .config-table tr:last-child th { border-bottom: none; }
+    .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0 2rem; }
+    @media (max-width: 680px) { .comparison-grid { grid-template-columns: 1fr; } }
+    .comp-card { background: #0A0F1D; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 1.5rem; }
+    .comp-card.active { border-color: rgba(20,184,166,0.35); background: rgba(20,184,166,0.05); }
+    .comp-card h3 { margin: 0 0 0.5rem; font-size: 1.1rem; color: #F1F5F9; text-wrap: balance; }
+    .comp-card p { font-size: 0.92rem; line-height: 1.65; margin-bottom: 0; }
+    html.light .comp-card h3 { color: #0F172A !important; }
+    html.light .article-cta h2 { color: #0F766E !important; }
+    html.light .config-table tbody th { background: #F8FAFC; color: #0F172A; }
+  </style>
+</head>
+<body>
+  <a href="#article-main" class="skip-link visually-hidden">Skip to article content</a>
+  <div class="glow-bg-grid" aria-hidden="true"></div>
+  <div class="glow-blob glow-blob-1" aria-hidden="true"></div>
+  <div class="glow-blob glow-blob-2" aria-hidden="true"></div>
+
+  <!-- Header / Navigation -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="../index.html" class="brand" id="nav-brand">
+        <img src="../assets/logo-without-text-200px.png" alt="OpenCrawling Logo" class="brand-logo" width="40" height="40">
+        <span class="brand-text">OpenCrawling</span>
+      </a>
+      <nav class="main-nav" aria-label="Main Navigation">
+        <ul>
+          <li><a href="../index.html#features">Features</a></li>
+          <li><a href="../sdk.html">Java SDK</a></li>
+          <li><a href="../index.html#standard">Open Standard</a></li>
+          <li><a href="../index.html#getting-started">Quick Start</a></li>
+          <li><a href="../download.html">Download</a></li>
+          <li><a href="../mcp.html">MCP Server</a></li>
+          <li><a href="../observability.html">Observability</a></li>
+          <li><a href="../index.html#blog" class="active">Blog</a></li>
+          <li><a href="../comparison.html">Compare</a></li>
+          <li><a href="../deck/">Vision Deck</a></li>
+          <li><a href="../team.html">Team</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button id="theme-toggle" type="button" class="theme-toggle-btn" aria-label="Toggle theme">
+          <svg class="sun-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="moon-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <a href="https://gitlab.com/opencrawling-group/opencrawling" target="_blank" rel="noopener noreferrer" class="github-btn" id="github-link">
+          <svg class="github-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="18" height="18"><path d="M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 0 1-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 0 1 4.82 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.49h8.1l2.44-7.51A.42.42 0 0 1 18.6 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.51L23 13.45a.84.84 0 0 1-.35.94z"/></svg>
+          <span>Star</span>
+        </a>
+        <button id="mobile-menu-toggle" type="button" class="mobile-menu-toggle" aria-label="Toggle Navigation" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="article-main" class="blog-article-wrapper" tabindex="-1">
+    <div class="back-link-wrapper">
+      <a href="../index.html#blog" class="back-link">&larr; Back to all articles</a>
+    </div>
+
+    <header class="blog-hero">
+      <div class="blog-meta">
+        <span class="blog-category-badge">Connector Release</span>
+        <span class="blog-meta-date"><span aria-hidden="true">&#128197;</span> December 2, 2026</span>
+        <span class="blog-meta-read"><span aria-hidden="true">&#9201;</span> 10 min read</span>
+      </div>
+      <h1 class="blog-article-title">Bit-for-Bit Local, NFS &amp; SMB Archival, Atomic Writes &amp; OIS Sidecars: Announcing the File System Output Connector</h1>
+      <p class="blog-article-lead">
+        Not every enterprise migration lands in a cloud object bucket or a proprietary DMS. Delivered under GitLab <a href="https://gitlab.com/opencrawling-group/opencrawling/-/work_items/14" target="_blank" rel="noopener noreferrer">#14</a>, the brand-new <strong><code>oc-filesystem-output-connector</code></strong> archives documents bit-for-bit onto any local disk, NFS export, or SMB/CIFS share—complete with atomic temp-file writes, SHA-256 verification, finished-marker OIS sidecars (<code>.ois.json</code>), multi-gigabyte streaming safeguards, versioning, safe tombstones, and POSIX/NTFS/NFSv4 ACL enforcement.
+      </p>
+    </header>
+
+    <div class="arch-flow-diagram">
+      <div class="flow-title">Bit-for-Bit File System Archive Pipeline (Per-Run &amp; Decoupled Kafka Modes)</div>
+      <div class="flow-nodes">
+        <div class="flow-node">Enterprise Sources (FileNet, OnBase, SharePoint, ACS&hellip;)</div>
+        <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+        <div class="flow-node">Kafka <code>opencrawling-documents</code> / Per-Run Job</div>
+        <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+        <div class="flow-node highlight"><code>FileSystemLayout</code> (Safe Paths &amp; Symlink Confinement)</div>
+        <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+        <div class="flow-node highlight">Atomic <code>.oc-*.part</code> &rarr; <code>fsync</code> &rarr; Move + Verify</div>
+        <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+        <div class="flow-node accent">Local / NFS / SMB + <code>&lt;file&gt;.ois.json</code></div>
+      </div>
+    </div>
+
+    <article class="blog-article-body">
+      <h2><span class="section-num">1. </span>Why a Production-Grade File System Archive Output Matters</h2>
+      <p>
+        Real-world enterprise content migrations frequently require a clean, self-contained directory tree before—or instead of—loading into a cloud store or new ECM platform. Regulated organizations migrating out of IBM FileNet, OpenText Documentum, Hyland OnBase, SharePoint, or Alfresco routinely need an <strong>air-gapped staging area</strong>, a <strong>NAS/NFS migration landing zone</strong>, a <strong>normalized compliance export</strong> (combined with <code>extract-text</code> and <code>governance</code> pipeline steps), or a <strong>zero-dependency verification target</strong> that requires no external cloud service.
+      </p>
+      <p>
+        <strong><code>oc-filesystem-output-connector</code></strong> joins <a href="introducing-migration-mode-and-apache-ozone-output-connector.html">Apache Ozone</a>, AWS S3, <a href="introducing-alfresco-output-connector.html">Alfresco Content Services</a>, and Hyland OnBase as a first-class <strong>archive output</strong> in OpenCrawling:
+      </p>
+      <ul>
+        <li><strong>Archive &amp; Governance Contract:</strong> Accepts <code>MIGRATION</code> runs as well as runs in any pipeline mode whose job includes a <code>governance</code> transformation step; standard RAG runs without governance are cleanly refused with HTTP <code>409</code>.</li>
+        <li><strong>Bit-for-Bit Fidelity with OIS Sidecars:</strong> Streams raw binaries unmodified and verifies them by SHA-256, pairing each file with an Open Ingestion Standard sidecar (<code>&lt;file&gt;.ois.json</code>) containing full metadata, fail-closed ACLs, source coordinates, provenance, and governance blocks—with zero chunking or embedding overhead.</li>
+        <li><strong>Sidecar &amp; MCP Discoverability:</strong> Registered via <code>FileSystemSidecarStore</code>, archived sidecars can be listed and inspected through <code>/api/sidecars/**</code> and the Secure MCP Server's <code>readOisSidecars</code> tool, filtered by the caller's identity.</li>
+      </ul>
+
+      <div class="comparison-grid">
+        <div class="comp-card active">
+          <h3><span aria-hidden="true">&#128274;</span> Crash-Safe Atomic Writes</h3>
+          <p>Content streams into a sibling <code>.oc-*.part</code> temp file while computing SHA-256 on the fly, flushes via <code>fsync</code>, moves atomically into place, syncs the parent directory, and writes <code>.ois.json</code> <strong>last</strong> as the finished marker.</p>
+        </div>
+        <div class="comp-card active">
+          <h3><span aria-hidden="true">&#9889;</span> Built for Multi-GB Migrations</h3>
+          <p>Copies execute <strong>outside</strong> the path lock, upfront size/free-space guards fail fast before reading, <code>skip-unchanged=CHECKSUM</code> avoids re-streaming unchanged files, and Kafka migration writers poll 1 record at a time with a 60-minute poll interval.</p>
+        </div>
+      </div>
+
+      <h2><span class="section-num">2. </span>Path Layout, Cross-OS Safety &amp; Root Confinement</h2>
+      <p>
+        Writing arbitrary enterprise repository paths onto POSIX, NFS, and Windows/SMB file systems is notorious for subtle failures: path-traversal escapes, illegal characters, Windows reserved filenames, multi-byte UTF-8 filename truncation on Linux, and two different documents mapping to the same path. <code>FileSystemLayout</code> solves every one of these deterministically:
+      </p>
+
+      <div tabindex="0" role="region" aria-labelledby="path-strategy-caption" class="table-wrapper">
+        <table class="config-table">
+          <caption id="path-strategy-caption">Supported FileSystemLayout path strategies under root-path</caption>
+          <thead>
+            <tr>
+              <th scope="col">Strategy</th>
+              <th scope="col">Generated Relative Path</th>
+              <th scope="col">Best For</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>HIERARCHICAL</code> <em>(Default)</em></th>
+              <td>Preserves the source folder hierarchy (<code>relativePath</code>, <code>path</code> metadata, or <code>file:</code> URI) plus file name; tracks source moves by relocating the archived file and removing its previous path.</td>
+              <td>Human-browsable ECM migrations and NAS/SMB landing zones that mirror source folder trees.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>FLAT</code></th>
+              <td><code>&lt;document-id&gt;_&lt;filename&gt;</code> directly inside <code>root-path</code>.</td>
+              <td>Small exports, automated test fixtures, and flat staging drops.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>DATE_PARTITIONED</code></th>
+              <td><code>yyyy/MM/dd/&lt;document-id&gt;_&lt;filename&gt;</code> pinned to the date the document was first written (retained on subsequent updates).</td>
+              <td>Time-partitioned compliance archives and retention-oriented backups.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>ID_SHARDED</code></th>
+              <td><code>ab/cd/&lt;document-id&gt;_&lt;filename&gt;</code> derived from a digest of the document ID.</td>
+              <td>Multi-million-file archives where flat directories degrade filesystem lookup performance.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li><strong>Cross-OS Safe Segments &amp; Linux Byte Limits:</strong> Every segment drops <code>.</code>/<code>..</code>, replaces illegal and control characters with <code>_</code>, strips trailing dots and spaces, prefixes reserved Windows device names (<code>CON</code>, <code>NUL</code>, <code>COM1</code>&hellip;), normalizes to Unicode NFC, and shortens long multi-byte names with a digest so the base file <em>plus</em> its derived sidecar (<code>.ois.json</code>), disambiguation tag (<code>~xxxxxxxx</code>), and version suffix (<code>.v&lt;n&gt;</code>) always fit within Linux's strict <strong>255 UTF-8 byte</strong> limit.</li>
+        <li><strong>Strict Root Confinement:</strong> Every resolved target is verified to remain inside <code>root-path</code> both after lexical normalization <strong>and</strong> after following any existing symbolic links; escape attempts fail immediately, and nothing can write into the internal <code>.opencrawling/</code> directory.</li>
+        <li><strong>Ownership-Aware Collision Disambiguation:</strong> An internal index under <code>.opencrawling/</code> tracks document-ID &harr; path ownership. If a second distinct document maps to an already-owned path, it receives a deterministic disambiguated name (for example, <code>report~1a2b3c4d.txt</code>) instead of silently clobbering the first document.</li>
+      </ul>
+
+      <h2><span class="section-num">3. </span>Atomic Writes, Finished-Marker Recovery &amp; Large-File Engineering</h2>
+      <p>
+        Every write follows a strict eight-step durability sequence designed so a downstream reader never observes a half-written file and a mid-transfer crash never leaves corrupted state behind:
+      </p>
+      <ol>
+        <li><strong>Pre-Read Guards:</strong> When the source reports a size (<code>binary_size</code>, <code>file_size</code>), files exceeding <code>max-file-size-bytes</code> or violating the remaining free-space threshold (<code>min-free-bytes</code>) fail before a single byte is streamed.</li>
+        <li><strong>Zero-I/O Skip on Re-Runs (<code>skip-unchanged</code>):</strong> With <code>CHECKSUM</code> (default), if the source's SHA-256 matches the existing sidecar, the connector keeps the file without reading its content—making incremental re-runs of multi-terabyte migrations fast. <code>SIZE_AND_TIME</code> and <code>NONE</code> are also supported.</li>
+        <li><strong>Lock-Free Streaming &amp; On-the-Fly Hashing:</strong> Content streams into a temporary <code>.oc-*.part</code> file next to the target using a 1 MiB buffer (<code>copy-buffer-bytes</code>) while computing SHA-256 and logging progress every 1 GiB (<code>progress-log-bytes</code>). Crucially, streaming runs <strong>outside</strong> the path lock so a 50 GB archive never blocks concurrent workers writing other files.</li>
+        <li><strong><code>fsync</code>, Atomic Move &amp; Directory Sync:</strong> The temp file is forced to disk, atomically moved into place under the path lock, and the parent directory is synced so the rename survives a power loss.</li>
+        <li><strong>Configurable Verification (<code>verify-mode</code>):</strong> <code>FULL</code> (default) reads the stored file back and verifies both byte length and SHA-256; <code>SIZE</code> checks byte length against the stream-computed SHA-256 (cutting network-share I/O in half for huge files); <code>NONE</code> skips post-write verification. Any mismatch removes the file and fails the document.</li>
+        <li><strong>Finished-Marker Sidecar Rule:</strong> After applying timestamps (<code>preserve-timestamps</code>) and optional immutability (<code>read-only-after-write</code>), the <code>.ois.json</code> sidecar is written <strong>last</strong> (GitLab <a href="https://gitlab.com/opencrawling-group/opencrawling/-/work_items/12" target="_blank" rel="noopener noreferrer">#12</a>). A binary without its sidecar is treated as an interrupted write and automatically replaced on the next attempt regardless of <code>conflict-resolution</code>.</li>
+      </ol>
+
+      <div class="callout-box tip">
+        <div class="callout-icon" aria-hidden="true">&#128640;</div>
+        <div>
+          <p><strong>Ecosystem-Wide Kafka Hardening for Large Files:</strong> Alongside this connector, every OpenCrawling migration writer (File System, S3, Ozone, Alfresco, OnBase, and Doxis) now shares <code>MigrationWriters.CONTAINER_FACTORY</code>—polling <strong>1 record per poll</strong> with a <strong>60-minute</strong> <code>max.poll.interval.ms</code> (<code>opencrawling.kafka.migration-writer.*</code>). Streaming a multi-gigabyte binary can no longer trigger a Kafka consumer-group eviction or duplicate write. Leftover <code>.oc-*.part</code> files from killed processes are swept in the background once older than <code>stale-temp-hours</code> (default 24h).</p>
+        </div>
+      </div>
+
+      <h2><span class="section-num">4. </span>Conflict Resolution, Versioning &amp; Ownership-Checked Tombstones</h2>
+      <p>
+        When a document's content changes (identical SHA-256 binaries are never rewritten—only their sidecar is refreshed) or when an OIS <code>DELETE</code> tombstone arrives, operators choose the exact retention semantics:
+      </p>
+
+      <div tabindex="0" role="region" aria-labelledby="conflict-tombstone-caption" class="table-wrapper">
+        <table class="config-table">
+          <caption id="conflict-tombstone-caption">Conflict resolution and tombstone deletion policies</caption>
+          <thead>
+            <tr>
+              <th scope="col">Setting</th>
+              <th scope="col">Value</th>
+              <th scope="col">Behavior</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" rowspan="3"><code>conflict-resolution</code></th>
+              <td><code>OVERWRITE</code> <em>(Default)</em></td>
+              <td>Replaces the target file atomically in place.</td>
+            </tr>
+            <tr>
+              <td><code>VERSION</code></td>
+              <td>Moves the previous file and its sidecar into <code>.opencrawling/versions/&lt;path&gt;.v&lt;n&gt;</code> before committing the new version.</td>
+            </tr>
+            <tr>
+              <td><code>SKIP</code></td>
+              <td>Leaves the existing file untouched.</td>
+            </tr>
+            <tr>
+              <th scope="row" rowspan="3"><code>tombstone-action</code></th>
+              <td><code>DELETE</code> <em>(Default)</em></td>
+              <td>Deletes the document's file and sidecar (with optional <code>remove-empty-directories</code> cleanup).</td>
+            </tr>
+            <tr>
+              <td><code>TRASH</code></td>
+              <td>Moves the file and sidecar to <code>.opencrawling/trash/&lt;timestamp&gt;/&lt;path&gt;</code> for point-in-time recovery.</td>
+            </tr>
+            <tr>
+              <td><code>ARCHIVE_TOMBSTONE</code></td>
+              <td>Retains the binary in place and replaces its sidecar with an OIS <code>DELETE</code> tombstone record.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Tombstones are strictly ownership-checked against the <code>.opencrawling/</code> index so a delete event can never touch another document's file.
+      </p>
+
+      <h2><span class="section-num">5. </span>Zero-Trust Security &amp; Native File-System ACL Enforcement</h2>
+      <p>
+        Every archived document preserves its source ACL inside the <code>security</code> block of its <code>.ois.json</code> sidecar using OpenCrawling's <strong>fail-closed</strong> model (empty permissions mean nobody, never public). Through <code>FileSystemAclApplier</code>, you can also enforce permissions directly on the target file system:
+      </p>
+
+      <div tabindex="0" role="region" aria-labelledby="acl-mode-caption" class="table-wrapper">
+        <table class="config-table">
+          <caption id="acl-mode-caption">File-system ACL enforcement modes (acl-mode)</caption>
+          <thead>
+            <tr>
+              <th scope="col"><code>acl-mode</code></th>
+              <th scope="col">Target Platforms</th>
+              <th scope="col">Runtime Enforcement</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>NONE</code> <em>(Default)</em></th>
+              <td>All POSIX &amp; Windows mounts</td>
+              <td>Permissions are persisted in the OIS sidecar only; file-system ACLs are left untouched.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>POSIX_MODE</code></th>
+              <td>Linux, macOS, POSIX NFS</td>
+              <td>Applies uniform POSIX permissions (<code>posix-permissions</code>, e.g., <code>rw-r-----</code>) plus optional <code>owner</code> and <code>group</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>ACL</code></th>
+              <td>NTFS, SMB/CIFS, NFSv4 (where JDK exposes <code>AclFileAttributeView</code>)</td>
+              <td>Replaces the file's entire ACL with <strong>deny entries first</strong>, full control for the owner, and allow entries for readers—removing revoked principals cleanly.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Source identities translate via <code>principal-mapping</code> (e.g., <code>GROUP_LEGAL=DOMAIN\Legal</code>) or by name. Under <code>strict: true</code> (default), any principal unknown to the target OS fails the document; even with <code>strict: false</code>, an unmappable <strong>deny</strong> rule always fails the document to uphold Zero-Trust fail-closed guarantees. Startup health checks verify that the mounted file system supports the selected <code>acl-mode</code>, atomic moves, writability, and available disk space.
+      </p>
+
+      <h2><span class="section-num">6. </span>Observability, Configuration &amp; Verification</h2>
+      <p>
+        The connector publishes tagged Micrometer metrics (<code>oc.output.filesystem.documents</code> by <code>result</code>, <code>oc.output.filesystem.bytes</code>, <code>oc.output.filesystem.write</code> timer, and <code>oc.output.filesystem.verify.failures</code>) and records each document's <code>checksum_sha256</code>, <code>target_path</code>, and <code>binary_size</code> into the run's audit ledger for bit-for-bit migration reconciliation.
+      </p>
+      <p>
+        It works seamlessly both as a per-run saved connector (<code>FileSystemOutputConnectorFactory</code>, built-in default <code>FileSystem_Migration_Output</code>, configured via Admin UI or <code>/api/v1/connectors</code>) and as a decoupled Kafka writer (<code>FileSystemMigrationWriterConsumer</code> with one-write-path protection so documents are never written twice):
+      </p>
+
+      <pre tabindex="0"><code>spring:
+  opencrawling:
+    output:
+      type: filesystem
+      filesystem:
+        root-path: "/mnt/archive/migration"   # absolute; created unless create-root: false
+        path-strategy: "HIERARCHICAL"         # HIERARCHICAL, FLAT, DATE_PARTITIONED, ID_SHARDED
+        conflict-resolution: "VERSION"        # OVERWRITE, VERSION, SKIP
+        tombstone-action: "TRASH"             # DELETE, TRASH, ARCHIVE_TOMBSTONE
+        sidecars: true
+        sidecar-suffix: ".ois.json"
+        verify-mode: "FULL"                   # FULL (read back), SIZE, NONE
+        skip-unchanged: "CHECKSUM"            # CHECKSUM, SIZE_AND_TIME, NONE
+        copy-buffer-bytes: 1048576
+        progress-log-bytes: 1073741824        # 0 = never
+        stale-temp-hours: 24                  # 0 = never
+        max-file-size-bytes: 0                # 0 = no limit
+        min-free-bytes: 10737418240           # refuse writes below 10 GiB free
+        preserve-timestamps: true
+        read-only-after-write: false
+        remove-empty-directories: false
+        acl-mode: "POSIX_MODE"                # NONE, POSIX_MODE, ACL
+        posix-permissions: "rw-r-----"
+        strict: true
+        consumer-group: "opencrawling-filesystem-migration-group"
+        consumer-concurrency: 3
+
+opencrawling:
+  pipeline:
+    mode: migration</code></pre>
+
+      <h3>Automated Unit &amp; Decoupled End-to-End Suites</h3>
+      <p>
+        Both unit contract tests (no Docker required) and a full decoupled Kafka + <code>oc-filesystem-writer</code> Docker Compose suite run in GitLab CI:
+      </p>
+
+      <pre tabindex="0"><code># Run unit, layout/escape, atomic write, OIS conformance &amp; sidecar reader tests (no Docker)
+./scripts/test-filesystem-output-connector.sh
+
+# Run full decoupled Kafka migration E2E (SHA-256 verification, unchanged re-run,
+# versioned update &amp; multi-root routing isolation)
+./scripts/test-filesystem-output-decoupled.sh</code></pre>
+
+      <div class="article-cta">
+        <h2>Ready to Archive Bit-for-Bit onto Local Disk, NFS, or SMB?</h2>
+        <p>Simulate the File System Output Connector in your browser, read the full Wiki configuration guide, or explore the implementation on GitLab.</p>
+        <div class="cta-buttons">
+          <a href="../index.html#simulator" class="btn btn-primary">Try Live Ingestion Simulator &rarr;</a>
+          <a href="https://gitlab.com/opencrawling-group/opencrawling/-/wikis/File-System-Output-Connector" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Read File System Output Wiki Guide</a>
+          <a href="https://gitlab.com/opencrawling-group/opencrawling/-/work_items/14" target="_blank" rel="noopener noreferrer" class="btn btn-outline">View GitLab Issue #14</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <img src="../assets/logo-without-text-200px.png" alt="OpenCrawling Logo" class="footer-logo" width="32" height="32">
+        <span class="brand-text">OpenCrawling</span>
+      </div>
+      <div class="footer-info">
+        <p>Distributed under the <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.</p>
+        <p>OpenCrawling&reg; is a registered trademark of the OpenCrawling Organization. View our <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/TRADEMARK.md" target="_blank" rel="noopener noreferrer">Trademark Policy</a>.</p>
+        <p>&copy; 2026 OpenCrawling Organization. Built with passion for open-source enterprise AI. Contact: <a href="mailto:info@opencrawling.org">info@opencrawling.org</a></p>
+      </div>
+    </div>
+  </footer>
+  <!-- Scripts -->
+  <script src="../js/main.js"></script>
+</body>
+</html>
