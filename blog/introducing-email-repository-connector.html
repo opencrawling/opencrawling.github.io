@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zero-Trust Enterprise Email RAG &amp; Shared MIME Core: Announcing the Email Repository Connector (IMAP, mbox, Maildir, EML)</title>
+  <meta name="description" content="Discover OpenCrawling's native Email Repository Connector (oc-email-repository-connector) and reusable oc-mail-core library (Apache James Mime4j + Jsoup). Crawl IMAP/IMAPS with OAuth2 XOAUTH2 (Microsoft 365 & Gmail), mbox, Maildir, and EML archives with threading, attachment child documents, fail-closed ACLs, and incremental tombstones.">
+  <meta name="keywords" content="email connector, imap rag, xoauth2, microsoft 365 imap, gmail imap, mbox, maildir, eml, apache james mime4j, oc-mail-core, zero-trust acls, java 25 virtual threads, open ingestion standard, enterprise rag, model context protocol">
+  <meta name="author" content="OpenCrawling Core Team">
+  <link rel="canonical" href="https://opencrawling.org/blog/introducing-email-repository-connector.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://opencrawling.org/blog/introducing-email-repository-connector.html">
+  <meta property="og:title" content="Zero-Trust Enterprise Email RAG &amp; Shared MIME Core: Announcing the Email Repository Connector">
+  <meta property="og:description" content="Crawl IMAP/IMAPS (M365 & Gmail XOAUTH2), mbox, Maildir, and EML archives into Zero-Trust Enterprise RAG & Migration pipelines with oc-mail-core, threading, attachment children, and incremental tombstones.">
+  <meta property="og:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://opencrawling.org/blog/introducing-email-repository-connector.html">
+  <meta property="twitter:title" content="Zero-Trust Enterprise Email RAG &amp; Shared MIME Core: Announcing the Email Repository Connector">
+  <meta property="twitter:description" content="Crawl IMAP/IMAPS (M365 & Gmail XOAUTH2), mbox, Maildir, and EML archives into Zero-Trust Enterprise RAG & Migration pipelines with oc-mail-core, threading, attachment children, and incremental tombstones.">
+  <meta property="twitter:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338BDF8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='20' height='16' x='2' y='4' rx='2'/%3E%3Cpath d='m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'/%3E%3C/svg%3E">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Zero-Trust Enterprise Email RAG & Shared MIME Core: Announcing the Email Repository Connector (IMAP, mbox, Maildir, EML)",
+    "description": "Discover OpenCrawling's native Email Repository Connector (oc-email-repository-connector) and reusable oc-mail-core library (Apache James Mime4j + Jsoup). Crawl IMAP/IMAPS with OAuth2 XOAUTH2 (Microsoft 365 & Gmail), mbox, Maildir, and EML archives with threading, attachment child documents, fail-closed ACLs, and incremental tombstones.",
+    "datePublished": "2026-12-03",
+    "author": { "@type": "Organization", "name": "OpenCrawling Core Team" },
+    "publisher": { "@type": "Organization", "name": "OpenCrawling", "logo": { "@type": "ImageObject", "url": "https://opencrawling.org/assets/logo-without-text-200px.png" } },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://opencrawling.org/blog/introducing-email-repository-connector.html" }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .blog-article-wrapper { max-width: 840px; margin: 0 auto; padding: 6rem 2rem 4rem; }
+    .blog-hero { margin-bottom: 3rem; }
+    .blog-meta { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .blog-category-badge { font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.9rem; border-radius: 99px; background: linear-gradient(135deg, #0284C7, #6366F1); color: #FFFFFF; letter-spacing: 0.05em; text-transform: uppercase; }
+    .blog-meta-date, .blog-meta-read { font-size: 0.85rem; color: var(--text-muted); }
+    .blog-article-title { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; line-height: 1.15; background: linear-gradient(135deg, #F8FAFC, #7DD3FC, #818CF8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1.5rem; }
+    .blog-article-lead { font-size: 1.15rem; line-height: 1.8; color: var(--text-secondary); border-left: 3px solid #38BDF8; padding-left: 1.25rem; margin-bottom: 2.5rem; }
+    .blog-divider { border: none; border-top: 1px solid rgba(255,255,255,0.07); margin: 2.5rem 0; }
+    .blog-article-body h2 { font-size: 1.6rem; font-weight: 700; color: #F1F5F9; margin-top: 2.5rem; margin-bottom: 1rem; }
+    .blog-article-body h2 .section-num { color: #38BDF8; font-size: 1rem; }
+    .blog-article-body h3 { font-size: 1.15rem; font-weight: 600; color: #7DD3FC; margin-top: 1.8rem; margin-bottom: 0.75rem; }
+    .blog-article-body p { font-size: 1rem; line-height: 1.85; color: var(--text-secondary); margin-bottom: 1.25rem; }
+    .blog-article-body ul, .blog-article-body ol { margin: 1rem 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.85; }
+    .blog-article-body li { margin-bottom: 0.5rem; }
+    .blog-article-body strong { color: #F1F5F9; font-weight: 600; }
+    .blog-article-body code { background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); border-radius: 4px; padding: 0.15em 0.45em; font-family: var(--font-mono); font-size: 0.88em; color: #BAE6FD; }
+    .blog-article-body figure { margin: 1.5rem 0 2rem; }
+    .blog-article-body figcaption { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 500; }
+    .blog-article-body pre { background: #05080E; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 1.5rem; overflow-x: auto; margin: 0; }
+    .blog-article-body pre code { background: transparent; border: none; padding: 0; color: #CBD5E1; font-size: 0.875rem; line-height: 1.7; }
+    .callout-box { border-radius: 10px; padding: 1.25rem 1.5rem; margin: 1.75rem 0; border-left: 3px solid; display: flex; gap: 1rem; align-items: flex-start; }
+    .callout-box.info { background: rgba(56,189,248,0.06); border-color: #38BDF8; }
+    .callout-box.warning { background: rgba(239,68,68,0.06); border-color: #EF4444; }
+    .callout-icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 0.1rem; }
+    .callout-box p { margin: 0; font-size: 0.95rem; }
+    .arch-flow-diagram { background: #080D18; border: 1px solid rgba(56,189,248,0.28); border-radius: 12px; padding: 2rem; margin: 2rem 0; text-align: center; }
+    .arch-flow-diagram .flow-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: #38BDF8; font-weight: 700; margin-bottom: 1.5rem; }
+    .flow-nodes { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+    .flow-node { background: #0F172A; border: 1.5px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.6rem 1rem; font-size: 0.8rem; color: #CBD5E1; white-space: nowrap; }
+    .flow-node.highlight { border-color: #38BDF8; color: #BAE6FD; background: rgba(56,189,248,0.14); font-weight: 600; }
+    .flow-node.accent { border-color: #818CF8; color: #C7D2FE; background: rgba(129,140,248,0.12); font-weight: 600; }
+    .flow-arrow { color: #64748B; font-size: 1rem; }
+    .back-link-wrapper { margin-bottom: 2.5rem; }
+    .back-link { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--text-muted); text-decoration: none; transition: color 0.2s ease; }
+    .back-link:hover, .back-link:focus-visible { color: #38BDF8; }
+    .article-cta { background: rgba(56,189,248,0.06); border: 1px solid rgba(56,189,248,0.28); border-radius: 12px; padding: 2rem; margin-top: 3rem; text-align: center; }
+    .article-cta h3 { font-size: 1.25rem; font-weight: 700; color: #38BDF8; margin-bottom: 0.75rem; }
+    .article-cta p { color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    html.light .blog-article-title { background: linear-gradient(135deg, #0F172A, #0284C7, #4F46E5); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    html.light .blog-article-body h2, html.light .blog-article-body strong { color: #0F172A; }
+    html.light .blog-article-body h2 .section-num, html.light .blog-article-body h3, html.light .article-cta h3 { color: #0284C7; }
+    html.light .blog-article-body code { background: rgba(2,132,199,0.1); border-color: rgba(2,132,199,0.25); color: #0369A1; }
+  </style>
+</head>
+<body>
+  <div class="glow-bg-grid" aria-hidden="true"></div>
+  <div class="glow-blob glow-blob-1" aria-hidden="true"></div>
+  <div class="glow-blob glow-blob-2" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-container">
+      <a href="../index.html" class="brand" id="nav-brand">
+        <img src="../assets/logo-without-text-200px.png" alt="OpenCrawling" class="brand-logo" width="36" height="36">
+        <span class="brand-name">OpenCrawling</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html#features">Features</a></li>
+          <li><a href="../sdk.html">Java SDK</a></li>
+          <li><a href="../index.html#standard">Open Standard</a></li>
+          <li><a href="../index.html#getting-started">Quick Start</a></li>
+          <li><a href="../download.html">Download</a></li>
+          <li><a href="../mcp.html">MCP Server</a></li>
+          <li><a href="../observability.html">Observability</a></li>
+          <li><a href="../index.html#blog" class="active">Blog</a></li>
+          <li><a href="../comparison.html">Compare</a></li>
+          <li><a href="../deck/">Vision Deck</a></li>
+          <li><a href="../team.html">Team</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle color theme">
+          <svg class="sun-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="moon-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <a href="https://gitlab.com/opencrawling-group/opencrawling" target="_blank" rel="noopener noreferrer" class="github-btn" id="github-link">
+          <svg class="github-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="18" height="18"><path d="M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 0 1-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 0 1 4.82 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.49h8.1l2.44-7.51A.42.42 0 0 1 18.6 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.51L23 13.45a.84.84 0 0 1-.35.94z"/></svg>
+          <span>Star</span>
+        </a>
+        <button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="blog-article-wrapper">
+    <div class="back-link-wrapper">
+      <a href="../index.html#blog" class="back-link">&larr; Back to Blog Articles</a>
+    </div>
+
+    <article class="blog-article-body">
+      <div class="blog-hero">
+        <div class="blog-meta">
+          <span class="blog-category-badge">Connector Release</span>
+          <span class="blog-meta-date">December 3, 2026</span>
+          <span class="blog-meta-read">9 min read</span>
+        </div>
+        <h1 class="blog-article-title">Zero-Trust Enterprise Email RAG &amp; Shared MIME Core: Announcing the Email Repository Connector</h1>
+        <p class="blog-article-lead">
+          Email holds a massive share of institutional decisions, contracts, and legal holds—yet naive file crawling treats <code>.eml</code> and <code>mbox</code> files as opaque blobs without threading, attachment isolation, or mailbox ACLs. Today we are introducing <strong>oc-mail-core</strong> and <strong>oc-email-repository-connector</strong> (#28), bringing first-class IMAP/IMAPS (with M365 &amp; Gmail <code>XOAUTH2</code>) and archive (<code>mbox</code>, <code>Maildir</code>, <code>EML</code>) ingestion to OpenCrawling.
+        </p>
+      </div>
+
+      <div class="arch-flow-diagram">
+        <div class="flow-title">End-to-End Email Ingestion &amp; Zero-Trust RAG Architecture</div>
+        <div class="flow-nodes">
+          <div class="flow-node highlight">IMAP / mbox / Maildir / EML</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-node accent">oc-mail-core (Mime4j + Jsoup)</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-node">EmailRepositoryConnector</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-node">Claim-Check &amp; Kafka</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-node accent">Tika 4 + PII Governance</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-node highlight">Vector Store &amp; Secure MCP</div>
+        </div>
+      </div>
+
+      <h2><span class="section-num">01.</span> A Reusable, Protocol-Free Foundation: <code>oc-mail-core</code></h2>
+      <p>
+        Rather than coupling MIME parsing to IMAP, we extracted <strong><code>oc-mail-core</code></strong> as a standalone library built on <strong>Apache James Mime4j</strong> (Apache-2.0) and <strong>Jsoup</strong>. Any connector that produces RFC 5322 bytes—including the upcoming Apache Pony Mail connector—gets battle-tested email normalization out of the box:
+      </p>
+      <ul>
+        <li><strong>Real-World MIME Resilience:</strong> Lenient parsing handles broken charsets, missing <code>Message-ID</code> headers, malformed dates, recursive <code>message/rfc822</code> forwards (depth-limited), opaque <code>winmail.dat</code> (TNEF), and opaque S/MIME payloads (never decrypted).</li>
+        <li><strong>Attachment Child Documents:</strong> Non-inline attachments emit as dedicated OIS documents with <code>parentId</code> pointing to the message and inheriting the exact mailbox ACL, while oversized attachments emit an explicit <code>TOO_LARGE</code> sentinel.</li>
+        <li><strong>Threading &amp; Stable Identity:</strong> Computes canonical <code>mail://</code> IDs with cross-folder deduplication (<code>dedupe=true</code>), resolves <code>mail.threadId</code> via <code>X-GM-THRID</code> &rarr; <code>References</code> &rarr; <code>In-Reply-To</code>, and supports <code>granularity</code> = <code>message</code> | <code>thread</code> | <code>both</code>.</li>
+      </ul>
+
+      <h2><span class="section-num">02.</span> IMAP/IMAPS with <code>XOAUTH2</code> &amp; Local Archive Modes</h2>
+      <p>
+        <strong><code>oc-email-repository-connector</code></strong> supports four source modes behind a single connector: <code>imap</code> (Microsoft 365 app-only <code>client_credentials</code> with <code>IMAP.AccessAsApp</code>, Gmail <code>refresh_token</code>, and password auth for self-hosted servers), streaming <code>mbox</code> (<code>mboxrd</code> and <code>mboxo</code>), <code>maildir</code> (<code>cur/</code>, <code>new/</code>, Maildir++ <code>.Folder</code>, and filename flags), and recursive <code>eml</code> trees.
+      </p>
+
+      <figure>
+        <figcaption id="m365-caption">Microsoft 365 XOAUTH2 configuration (app-only client_credentials)</figcaption>
+        <pre role="region" aria-labelledby="m365-caption" tabindex="0"><code class="language-yaml">spring:
+  opencrawling:
+    connector:
+      type: email
+      email:
+        source: imap
+        host: outlook.office365.com
+        port: 993
+        tls: implicit
+        auth: oauth2
+        oauth2-grant: client_credentials
+        oauth2-token-url: https://login.microsoftonline.com/&lt;tenant-id&gt;/oauth2/v2.0/token
+        oauth2-client-id: &lt;client-id&gt;
+        oauth2-client-secret: ${M365_CLIENT_SECRET}
+        oauth2-scope: https://outlook.office365.com/.default
+        username: alice@contoso.com
+        owner-identity: alice@contoso.com
+        folders: INBOX,Archive/*
+        max-connections: 2</code></pre>
+      </figure>
+
+      <h2><span class="section-num">03.</span> Fail-Closed Security, Incremental Sync &amp; Tombstones</h2>
+      <div class="callout-box info">
+        <span class="callout-icon" aria-hidden="true">🛡️</span>
+        <p><strong>Fail-Closed by Construction:</strong> <code>EmailRepositoryConnectorFactory</code> refuses to save any Email job unless either <code>ownerIdentity</code> or explicit <code>public=true</code> (for public mailing-list archives) is configured. Shared mailboxes add delegates via <code>additionalReaders</code>, and PII-sensitive metadata can be stripped via <code>metadataExclude</code> alongside OpenCrawling's Pre-Embedding Governance gate.</p>
+      </div>
+      <p>
+        For IMAP, <code>EmailCrawlState</code> tracks per-folder <code>UIDVALIDITY</code>, <code>highestUid</code>, <code>highestModSeq</code> (<code>CONDSTORE</code>), and known UID mappings—automatically handling incremental pickups, <code>EXPUNGE</code> deletion tombstones, and <code>UIDVALIDITY</code> resets without leaving duplicates. Failed or empty listings never emit tombstones.
+      </p>
+
+      <h2><span class="section-num">04.</span> Verified Against 10,000-Message mbox &amp; Real GreenMail</h2>
+      <figure>
+        <figcaption id="email-test-caption">Run the standalone, 10k mbox scale, GreenMail IMAP, and decoupled E2E suites</figcaption>
+        <pre role="region" aria-labelledby="email-test-caption" tabindex="0"><code class="language-bash"># 1. Unit &amp; mock tests (oc-mail-core + archive + OAuth2 + IMAP state transitions)
+./scripts/test-email-connector.sh
+
+# 2. Integration tests: 10,000-message mbox scale IT + live GreenMail Testcontainers IT
+mvn verify -pl oc-mail-core,oc-email-repository-connector -DskipITs=false
+
+# 3. Full 10-step decoupled pipeline E2E test (GreenMail + Kafka + Tika + Ollama + pgvector + MCP)
+./scripts/test-email-decoupled.sh --local</code></pre>
+      </figure>
+
+      <div class="article-cta">
+        <h3>Ready to Connect Enterprise Email to Your Zero-Trust AI Pipeline?</h3>
+        <p>Read the full Email Repository Connector Wiki guide, test Email in our interactive simulator, or explore Merge Request !29 on GitLab.</p>
+        <div class="cta-buttons">
+          <a href="https://gitlab.com/opencrawling-group/opencrawling/-/wikis/Email-Repository-Connector" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Read Email Wiki Guide</a>
+          <a href="../index.html#simulator" class="btn btn-secondary">Try Email in Simulator</a>
+          <a href="https://gitlab.com/opencrawling-group/opencrawling/-/merge_requests/29" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">View MR !29 on GitLab</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <p>&copy; 2026 OpenCrawling. Apache-2.0 Licensed. Built for Zero-Trust Enterprise AI &amp; Ingestion.</p>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

@@ -181,7 +181,7 @@
     "source-repos": {
       title: "Source repositories",
       flows: ["1", "2", "3", "E"],
-      desc: "Enterprise content stores including SharePoint, Google Drive & Shared Drives, Atlassian Confluence (Cloud & Data Center), Alfresco, Hyland CIC, FileNet, Documentum, M-Files, Doxis, CMIS, and Zammad Helpdesk & Knowledge Base systems holding both documents and authoritative ACLs.",
+      desc: "Enterprise content stores including SharePoint, Google Drive & Shared Drives, Atlassian Confluence (Cloud & Data Center), Alfresco, Hyland CIC, FileNet, Documentum, M-Files, Doxis, CMIS, Zammad Helpdesk & Knowledge Base, and Email (IMAP/IMAPS, mbox, Maildir, EML) systems holding both documents and authoritative ACLs.",
       invariant: "Source of truth for both folder/document hierarchy and user access control lists."
     },
     "vector-stores": {

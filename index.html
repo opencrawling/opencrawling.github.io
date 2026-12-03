@@ -397,7 +397,7 @@
           <g class="node-group" data-node="sources">
             <rect x="10" y="75" width="275" height="310" rx="12" class="node-bg" />
             <text x="148" y="97" class="node-title">Content Sources</text>
-            <text x="148" y="112" class="node-desc" style="fill:#A5B4FC; font-weight:600;">21 Repository Connectors</text>
+            <text x="148" y="112" class="node-desc" style="fill:#A5B4FC; font-weight:600;">22 Repository Connectors</text>
             <line x1="22" y1="120" x2="273" y2="120" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
             
             <!-- Column 1: Cloud & ECM -->
@@ -426,6 +426,7 @@
             <text x="148" y="247" class="node-sub">💼 Alfresco APS</text>
             <text x="148" y="263" class="node-sub">🕸️ Web Crawler</text>
             <text x="148" y="279" class="node-sub">🕷️ StormCrawler</text>
+            <text x="148" y="295" class="node-sub">📧 Email (IMAP/mbox)</text>
 
             <!-- Bottom feature pill -->
             <rect x="42" y="348" width="210" height="24" rx="12" fill="rgba(124,58,237,0.12)" stroke="rgba(168,85,247,0.3)" />
@@ -688,6 +689,7 @@
             <option value="filenet">IBM FileNet P8 (Content Services GraphQL / CSGQL)</option>
             <option value="documentum">OpenText Documentum (REST Services / DQL)</option>
             <option value="zammad">Zammad Helpdesk &amp; Knowledge Base (REST API v1)</option>
+            <option value="email">Email (IMAP/IMAPS, mbox, Maildir, EML)</option>
             <option value="grpc-push">gRPC Push Stream (HTTP/2 &amp; Protobuf v3)</option>
             <option value="doxis">Doxis 4 ECM (Intelligent Content Automation)</option>
             <option value="jdbc">Relational Database (JDBC / PostgreSQL)</option>
@@ -958,6 +960,7 @@ public class SampleRepositoryConnector implements RepositoryConnector {
           <span class="std-badge">🟢 Google Drive &amp; Shared Drives</span>
           <span class="std-badge">📘 Atlassian Confluence (Cloud &amp; DC)</span>
           <span class="std-badge">🎫 Zammad ITSM &amp; KB</span>
+          <span class="std-badge">📧 Email (IMAP / mbox / Maildir / EML)</span>
           <span class="std-badge">🟣 Hyland OpenArch &amp; Doxis</span>
           <span class="std-badge">🏛️ OASIS TC Proposal</span>
         </div>
@@ -982,6 +985,7 @@ public class SampleRepositoryConnector implements RepositoryConnector {
               <button class="schema-tab-btn" data-schema="mfiles">M-Files</button>
               <button class="schema-tab-btn" data-schema="documentum">Documentum</button>
               <button type="button" class="schema-tab-btn" data-schema="zammad">Zammad ITSM</button>
+              <button type="button" class="schema-tab-btn" data-schema="email">Email (IMAP/mbox)</button>
               <button class="schema-tab-btn" data-schema="openarch">Hyland OpenArch</button>
               <button class="schema-tab-btn" data-schema="grpc">gRPC Push</button>
               <button class="schema-tab-btn" data-schema="doxis">Doxis ECM</button>
@@ -1040,6 +1044,21 @@ public class SampleRepositoryConnector implements RepositoryConnector {
         </p>
         <div class="blog-card-footer">
           <a href="blog/welcoming-vaquar-khan-as-contributor.html" class="card-link">Read Article: Welcoming Vaquar Khan &rarr;</a>
+        </div>
+      </article>
+
+      <article class="blog-card glass">
+        <div class="blog-card-meta">
+          <span class="blog-badge badge-new" style="background: linear-gradient(135deg, #0284C7, #6366F1); color: #FFFFFF;">Connector Release</span>
+          <span class="blog-date">December 3, 2026</span>
+          <span class="blog-read-time">9 min read</span>
+        </div>
+        <h3 class="blog-card-title"><a href="blog/introducing-email-repository-connector.html">Zero-Trust Enterprise Email RAG &amp; Shared MIME Core: Announcing the Email Repository Connector (IMAP, mbox, Maildir, EML)</a></h3>
+        <p class="blog-excerpt">
+          Discover OpenCrawling's native Email Repository Connector (<strong>oc-email-repository-connector</strong>) and reusable <strong>oc-mail-core</strong> library (Apache James Mime4j + Jsoup). Crawls Microsoft 365 &amp; Gmail via <code>XOAUTH2</code>, self-hosted IMAP/IMAPS with <code>UIDVALIDITY</code> &amp; <code>CONDSTORE</code>, and local <code>mbox</code>/<code>Maildir</code>/<code>.eml</code> archives—with attachment child documents inheriting ACLs, cross-folder deduplication, fail-closed mailbox ACLs, and E2E verification on real GreenMail and a 10,000-message mbox.
+        </p>
+        <div class="blog-card-footer">
+          <a href="blog/introducing-email-repository-connector.html" class="card-link">Read Article: Email Connector &rarr;</a>
         </div>
       </article>
 
@@ -2121,6 +2140,42 @@ public class SampleRepositoryConnector implements RepositoryConnector {
       { "identity": "rcosta", "identityType": "user", "access": "read" },
       { "identity": "qa_auditors", "identityType": "group", "access": "read" },
       { "identity": "contractors", "identityType": "group", "access": "deny" }
+    ]
+  }
+}`
+        },
+        email: {
+          file: 'email-ois-document.json',
+          code: `{
+  "id": "mail://alice%40example.com/064be188295a2c24cb3f77ded48c0f33a3d3d9ab3a07cbea5f671809a096ac4c",
+  "action": "UPSERT",
+  "source": {
+    "type": "email",
+    "instance": "imaps://outlook.office365.com:993/alice@example.com"
+  },
+  "content": {
+    "mimeType": "text/plain",
+    "claimCheckKey": "ofs://s3v/claims/mail-helios-root.txt"
+  },
+  "metadata": {
+    "title": "Project Helios Contract",
+    "mail.messageId": "<helios-root@example.com>",
+    "mail.from": ["legal@example.com"],
+    "mail.to": ["alice@example.com"],
+    "mail.subject": "Project Helios Contract",
+    "mail.date": "2026-12-03T10:00:00Z",
+    "mail.threadId": "fc21d8da555bbf11d21f82aaa3ac0f996a856f410c915e19bc183579b028be4e",
+    "mail.folder": ["INBOX", "Archive"],
+    "mail.hasAttachments": "true",
+    "mail.attachmentCount": "1",
+    "mail.size": "18420"
+  },
+  "security": {
+    "evaluationPolicy": "FAIL_CLOSED",
+    "inheritanceEnabled": false,
+    "permissions": [
+      { "identity": "alice@example.com", "identityType": "user", "access": "read" },
+      { "identity": "legal-review", "identityType": "group", "access": "read" }
     ]
   }
 }`

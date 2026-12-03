@@ -55,7 +55,7 @@ function initThemeToggle() {
 const ARCH_DETAILS = {
   sources: {
     title: "Content Sources (Repository Connectors)",
-    desc: "Pluggable connectors that authenticate and scan or receive enterprise data streams (Hyland Content Innovation Cloud via HXP REST & OAuth2, Microsoft SharePoint Online via Microsoft Graph v1.0, Google Drive & Shared Drives via Drive REST API v3 with pure RS256 Service Account auth, Atlassian Confluence Cloud REST API v2+v1 & Data Center REST API v1 with structure-aware Storage XHTML macro conversion, M-Files via MFWS REST & VAF, Hyland OpenArch via paged HXQL, IBM FileNet P8 via Content Services GraphQL/CSGQL, OpenText Documentum via REST Services & DQL, Zammad Helpdesk & Knowledge Base via REST API v1, gRPC Push Streaming over HTTP/2 & Protobuf v3, Doxis 4 ECM, Relational Databases via JDBC, OASIS CMIS repositories, Amazon S3, local File Systems, Apache Iceberg tables, Alfresco ACS, Alfresco Process Services (APS), Flowable BPMN, Camunda BPMN, Web Crawler on Java 25 Virtual Threads with SSRF Guard, and Apache StormCrawler). Reads content streams, Workspace HTML/text exports, Confluence pages/blogposts & coupled attachments, custom columns, relational records, support tickets & KB answers, process variables, workflow attachments, and extracts native Zero-Trust Access Control Lists (ACLs) incrementally."
+    desc: "Pluggable connectors that authenticate and scan or receive enterprise data streams (Hyland Content Innovation Cloud via HXP REST & OAuth2, Microsoft SharePoint Online via Microsoft Graph v1.0, Google Drive & Shared Drives via Drive REST API v3 with pure RS256 Service Account auth, Atlassian Confluence Cloud REST API v2+v1 & Data Center REST API v1 with structure-aware Storage XHTML macro conversion, M-Files via MFWS REST & VAF, Hyland OpenArch via paged HXQL, IBM FileNet P8 via Content Services GraphQL/CSGQL, OpenText Documentum via REST Services & DQL, Zammad Helpdesk & Knowledge Base via REST API v1, Email (IMAP/IMAPS with M365 & Gmail XOAUTH2, streaming mbox, Maildir, and EML via oc-mail-core), gRPC Push Streaming over HTTP/2 & Protobuf v3, Doxis 4 ECM, Relational Databases via JDBC, OASIS CMIS repositories, Amazon S3, local File Systems, Apache Iceberg tables, Alfresco ACS, Alfresco Process Services (APS), Flowable BPMN, Camunda BPMN, Web Crawler on Java 25 Virtual Threads with SSRF Guard, and Apache StormCrawler). Reads content streams, Workspace HTML/text exports, Confluence pages/blogposts & coupled attachments, custom columns, relational records, support tickets & KB answers, process variables, workflow attachments, and extracts native Zero-Trust Access Control Lists (ACLs) incrementally."
   },
   core: {
     title: "Ingestion Core Engine (oc-core) & Governance Gate",
@@ -212,6 +212,20 @@ const SIMULATOR_DATA = {
       tika: "IngestionConsumer retrieved claim-check streams. Extracted document text, custom type attributes (documentum_attr_*), and folder paths via Apache Tika PipesForkParser, split into token chunks, and published ChunkMessages to 'opencrawling-chunks'.",
       ollama: "EmbeddingConsumer consumed Documentum document chunks. Dispatched batches to Ollama (mxbai-embed-large) generating 1024-dimension vectors with Zero-Trust OIS security rules; published to 'opencrawling-embedded'.",
       vector: "VectorStoreWriterConsumer persisted Documentum embeddings, custom attributes, and Zero-Trust ACL SIDs into the vector destination."
+    }
+  },
+  email: {
+    files: [
+      { name: "mail://alice%40example.com/064be188... (Project Helios Contract) [INBOX + Archive Deduplicated]", size: "18.4 KB", acls: ["user:alice@example.com:read", "group:legal-review:read"] },
+      { name: "mail://alice%40example.com/064be188.../attachments/0 (helios-clause.pdf) [Child Attachment + Inherited ACL]", size: "412 KB", acls: ["user:alice@example.com:read", "group:legal-review:read"] },
+      { name: "mail://alice%40example.com/b01d4b85... (Re: Project Helios Contract) [IMAP EXPUNGE DELETE Tombstone]", size: "0 B", acls: ["user:alice@example.com:read"] }
+    ],
+    logs: {
+      scan: "EmailRepositoryConnector triggered. Acquired OAuth2 XOAUTH2 token (client_credentials, scope=https://outlook.office365.com/.default) and opened bounded IMAPS session (maxConnections=2) to outlook.office365.com:993. Checked UIDVALIDITY=1042, HIGHESTMODSEQ=8819 (CONDSTORE), and fetched incremental UIDs across INBOX and Archive...",
+      claimCheck: "oc-mail-core (Apache James Mime4j + Jsoup) parsed RFC 5322 streams on Java 25 Virtual Threads: preferred text/plain over sanitized HTML, emitted helios-clause.pdf as attachment child inheriting parent ACL, kept winmail.dat/S/MIME opaque, deduplicated Message-ID across INBOX & Archive, resolved shared mail.threadId, detected expunged UID 412, and published OIS UPSERT & DELETE tombstones to 'opencrawling-documents'.",
+      tika: "IngestionConsumer retrieved claim-check streams. Parsed message bodies and helios-clause.pdf via Apache Tika 4 PipesForkParser, applied Pre-Embedding PII Governance gate, preserved mail.* metadata, and published ChunkMessages to 'opencrawling-chunks'.",
+      ollama: "EmbeddingConsumer consumed Email message and attachment chunks. Dispatched batches to Ollama (mxbai-embed-large) generating 1024-dimension vectors stamped with fail-closed owner and delegate ACLs; published to 'opencrawling-embedded'.",
+      vector: "VectorStoreWriterConsumer persisted Email embeddings and Zero-Trust ACL SIDs into the vector destination; purged expunged message DELETE tombstone so MCP Zero-Trust queries strictly isolate mailbox content to authorized readers."
     }
   },
   zammad: {
