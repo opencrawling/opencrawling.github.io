@@ -55,7 +55,7 @@ function initThemeToggle() {
 const ARCH_DETAILS = {
   sources: {
     title: "Content Sources (Repository Connectors)",
-    desc: "Pluggable connectors that authenticate and scan or receive enterprise data streams (Hyland Content Innovation Cloud via HXP REST & OAuth2, Microsoft SharePoint Online via Microsoft Graph v1.0, Google Drive & Shared Drives via Drive REST API v3 with pure RS256 Service Account auth, Atlassian Confluence Cloud REST API v2+v1 & Data Center REST API v1 with structure-aware Storage XHTML macro conversion, M-Files via MFWS REST & VAF, Hyland OpenArch via paged HXQL, IBM FileNet P8 via Content Services GraphQL/CSGQL, OpenText Documentum via REST Services & DQL, Zammad Helpdesk & Knowledge Base via REST API v1, Email (IMAP/IMAPS with M365 & Gmail XOAUTH2, streaming mbox, Maildir, and EML via oc-mail-core), gRPC Push Streaming over HTTP/2 & Protobuf v3, Doxis 4 ECM, Relational Databases via JDBC, OASIS CMIS repositories, Amazon S3, local File Systems, Apache Iceberg tables, Alfresco ACS, Alfresco Process Services (APS), Flowable BPMN, Camunda BPMN, Web Crawler on Java 25 Virtual Threads with SSRF Guard, and Apache StormCrawler). Reads content streams, Workspace HTML/text exports, Confluence pages/blogposts & coupled attachments, custom columns, relational records, support tickets & KB answers, process variables, workflow attachments, and extracts native Zero-Trust Access Control Lists (ACLs) incrementally."
+    desc: "Pluggable connectors that authenticate and scan or receive enterprise data streams (Hyland Content Innovation Cloud via HXP REST & OAuth2, Microsoft SharePoint Online via Microsoft Graph v1.0, Google Drive & Shared Drives via Drive REST API v3 with pure RS256 Service Account auth, Atlassian Confluence Cloud REST API v2+v1 & Data Center REST API v1 with structure-aware Storage XHTML macro conversion, M-Files via MFWS REST & VAF, Hyland OpenArch via paged HXQL, IBM FileNet P8 via Content Services GraphQL/CSGQL, OpenText Documentum via REST Services & DQL, Zammad Helpdesk & Knowledge Base via REST API v1, Email (IMAP/IMAPS with M365 & Gmail XOAUTH2, streaming mbox, Maildir, and EML via oc-mail-core), Apache Jackrabbit 2.x and Oak/Sling via DavEx or Sling JSON, gRPC Push Streaming over HTTP/2 & Protobuf v3, Doxis 4 ECM, Relational Databases via JDBC, OASIS CMIS repositories, Amazon S3, local File Systems, Apache Iceberg tables, Alfresco ACS, Alfresco Process Services (APS), Flowable BPMN, Camunda BPMN, Web Crawler on Java 25 Virtual Threads with SSRF Guard, and Apache StormCrawler). Jackrabbit supports recursive JCR tree traversal or paged JCR-SQL2/QueryBuilder discovery, nt:file and AEM dam:Asset binaries, metadata extraction, incremental watermarks, tombstones, discovery APIs, document fetch, and fail-closed ACL mapping."
   },
   core: {
     title: "Ingestion Core Engine (oc-core) & Governance Gate",
@@ -67,7 +67,7 @@ const ARCH_DETAILS = {
   },
   outputs: {
     title: "Outputs: Vector Stores, Parquet Bridges, ECM Archives, Lakehouses & Migration Sinks",
-    desc: "Persists payloads according to the job pipeline mode. In RAG mode (default), writes precomputed vectors and chunks into vector engines: Hyland Content Innovation Cloud (HXP multipart document archival and versioning), Hyland OpenArch (Parquet Vector Bridge conforming to embedding.avsc), Apache SeaTunnel (100+ sink fan-out), Luxir, Apache Solr 10, Vespa, pgvector, Milvus, Qdrant, Elasticsearch 8.x/9.x, or OpenSearch 2.x/3.x. In Lakehouse mode, writes structured Parquet tables into Apache Iceberg with ACID snapshot commits, REST/Hive/Glue catalogs, and dynamic schema evolution. In Enterprise ECM Archival & Migration modes, archives governed documents, typed descriptors, electronic files (Akten), Zero-Trust OIS ACLs, and zero-copy Blueline SOAP content links into SER Group Doxis 4 (CSB REST API 14.4.1 via DoxisStoreWriterConsumer with read-back verify & rollback), replicates hierarchies and native ACEs into Alfresco Content Services (ACS) via REST API v1, or streams bit-for-bit binaries and OIS metadata sidecars (.ois.json) into Amazon S3, Apache Ozone (ofs RPC / S3G), or local/NFS/SMB File Systems (atomic temp-file writes, SHA-256 read-back verification, POSIX/NTFS/NFSv4 ACLs, and finished-marker sidecars) without vectorization overhead."
+    desc: "Persists payloads according to the job pipeline mode. In RAG mode (default), writes precomputed vectors and chunks into vector engines: Hyland Content Innovation Cloud (HXP multipart document archival and versioning), Hyland OpenArch (Parquet Vector Bridge conforming to embedding.avsc), Apache SeaTunnel (100+ sink fan-out), Luxir, Apache Solr 10, Vespa, pgvector, Milvus, Qdrant, Elasticsearch 8.x/9.x, or OpenSearch 2.x/3.x. In Lakehouse mode, writes structured Parquet tables into Apache Iceberg with ACID snapshot commits, REST/Hive/Glue catalogs, and dynamic schema evolution. In Enterprise ECM Archival & Migration modes, archives governed documents, typed descriptors, electronic files (Akten), Zero-Trust OIS ACLs, and zero-copy Blueline SOAP content links into SER Group Doxis 4 (CSB REST API 14.4.1 via DoxisStoreWriterConsumer with read-back verify & rollback), replicates hierarchies and native ACEs into Alfresco Content Services (ACS) via REST API v1, writes JCR hierarchies, typed metadata, streamed binaries, and synchronized ACEs to Jackrabbit/Oak via DavEx or Sling, or streams bit-for-bit binaries and OIS metadata sidecars (.ois.json) into Amazon S3, Apache Ozone (ofs RPC / S3G), or local/NFS/SMB File Systems (atomic temp-file writes, SHA-256 read-back verification, POSIX/NTFS/NFSv4 ACLs, and finished-marker sidecars) without vectorization overhead."
   },
   ui: {
     title: "Vite + React Admin Dashboard",
@@ -297,6 +297,20 @@ const SIMULATOR_DATA = {
       tika: "IngestionConsumer retrieved claim references. Parsed primary binary content stream via Apache Tika PipesForkParser, extracted normalized descriptors, and published ChunkMessages to 'opencrawling-chunks'.",
       ollama: "EmbeddingConsumer consumed Doxis document chunks. Dispatched batches to Ollama (mxbai-embed-large) generating 1024-dimension embeddings with stamped tenant isolation (ACME) and Zero-Trust SIDs; published to 'opencrawling-embedded'.",
       vector: "VectorStoreWriterConsumer persisted Doxis document embeddings, typed descriptor metadata, and tenant-isolated security SIDs into vector store; purged deleted tombstone (INV-2026-0042) from index."
+    }
+  },
+  jackrabbit: {
+    files: [
+      { name: "jackrabbit://default/content/legal/msa-2026 (master_services_agreement.pdf) [nt:file / DavEx]", size: "2.8 MB", acls: ["group:legal:read", "user:elena.weber:read", "group:external-counsel:deny"] },
+      { name: "jackrabbit://default/content/dam/reports/q4-audit (dam:Asset / Sling AEM profile)", size: "5.2 MB", acls: ["group:finance-auditors:read", "user:controller:read"] },
+      { name: "jackrabbit://default/content/legal/obsolete-policy (DELETE Tombstone / reconcile-deletions)", size: "0 B", acls: ["group:compliance:read"] }
+    ],
+    logs: {
+      scan: "JackrabbitRepositoryConnector triggered. Connected to http://jackrabbit:8080 over DavEx (workspace=default). Starting bounded JCR tree crawl at /content with excluded-path guards; query mode can use paged JCR-SQL2 or Sling/AEM QueryBuilder...",
+      claimCheck: "Crawler traversed JCR nodes, streamed nt:file and dam:Asset binaries into ClaimCheckStore, extracted jcr_prop_* and dc:* metadata, and mapped inherited rep:policy/effective ACLs to OIS SecurityConfig. Unreadable or unsupported policies fail closed; incremental watermark and deletion reconciliation state are persisted in ControlPlaneStore.",
+      tika: "IngestionConsumer retrieved Jackrabbit claim-check streams. Apache Tika 4 extracted PDF and Office text, preserved JCR metadata, split content into token chunks, and published ChunkMessages to 'opencrawling-chunks'.",
+      ollama: "EmbeddingConsumer processed Jackrabbit document chunks and generated 1024-dimension vectors with OIS read ACLs; published embeddings to 'opencrawling-embedded'.",
+      vector: "VectorStoreWriterConsumer stored Jackrabbit document chunks, JCR metadata, and fail-closed Zero-Trust ACLs in the selected vector destination; applied the reconciled DELETE tombstone to remove stale indexed content."
     }
   },
   cmis: {
@@ -582,6 +596,8 @@ function initSimulator() {
     addLog(`[INFO] Starting ingestion job. Source: [${sourceKey.toUpperCase()}], Target Store: [${destName}]`, "info");
     if (destKey === 'doxis') {
       addLog(`[ARCHIVAL] Pipeline configured for Doxis 4 ECM Archival (DoxisStoreWriterConsumer reading 'opencrawling-documents' directly). ContentPlanner evaluates metadata before opening Claim-Check streams (LazyInputStream); text extraction and vector embedding are bypassed.`, "warn");
+    } else if (destKey === 'jackrabbit') {
+      addLog(`[MIGRATION] Pipeline configured for Jackrabbit/Oak JCR Archive Output. The archive writer consumes OIS document events directly; text chunking and embedding are bypassed.`, "warn");
     } else if (destKey === 'filesystem') {
       addLog(`[MIGRATION] Pipeline configured for File System Archive Output (FileSystemMigrationWriterConsumer reading 'opencrawling-documents' with 1 record/poll & 60m max.poll.interval.ms). Bit-for-bit atomic writes with SHA-256 verification and .ois.json sidecars; chunking and embedding are bypassed.`, "warn");
     } else if (destKey === 'ozone' || destKey === 's3' || destKey === 'alfresco') {
@@ -657,6 +673,31 @@ function initSimulator() {
           addLog(`[SECURITY] FileSystemAclApplier & OIS Sidecar: Applied file attributes and wrote finished-marker sidecar '${file.name}.ois.json' last with fail-closed ACLs [${file.acls.join(', ')}] and SHA-256 recorded in run ledger.`, "info");
           await sleep(700);
           addLog(`[SUCCESS] Archived '${file.name}' bit-for-bit with verified SHA-256 and Zero-Trust OIS sidecar into File System successfully.`, "success");
+        }
+        await sleep(1000);
+
+        stationKafka.classList.remove('active');
+        stationVector.classList.remove('active');
+        await sleep(500);
+        continue;
+      }
+
+      if (destKey === 'jackrabbit') {
+        addLog(`[MIGRATION] Jackrabbit archive fast-path active (pipelineMode=migration). Preserving the original binary stream and applying the configured JCR path and conflict strategy.`, "warn");
+        await sleep(700);
+
+        stationVector.classList.add('active');
+        const isDeleteTombstone = file.name.includes('DELETE Tombstone') || file.size === '0 B';
+        if (isDeleteTombstone) {
+          addLog(`[PROCESS] JackrabbitOutputConnector resolved the target JCR node from its canonical URI and applied tombstone-action=DELETE to the node and optional OIS sidecar.`, "process");
+          await sleep(800);
+          addLog(`[SUCCESS] Processed OIS DELETE tombstone for '${file.name}' in Jackrabbit/Oak cleanly.`, "success");
+        } else {
+          addLog(`[PROCESS] JackrabbitPathResolver created the target hierarchy under '/content/opencrawling' and streamed '${file.name}' (${file.size}) to the configured JCR node via DavEx/WebDAV or Sling.`, "process");
+          await sleep(800);
+          addLog(`[PROCESS] JackrabbitPropertyMapper applied typed OIS metadata and SHA-256; JackrabbitAclSynchronizer synced native ACEs with fail-closed policy.`, "process");
+          await sleep(800);
+          addLog(`[SUCCESS] Archived '${file.name}' in Jackrabbit/Oak with the selected conflict strategy and synchronized Zero-Trust ACLs.`, "success");
         }
         await sleep(1000);
 

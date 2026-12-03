@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>From JCR to Governed RAG and Back: Introducing the Jackrabbit Connectors - OpenCrawling</title>
+  <meta name="description" content="Meet the OpenCrawling Jackrabbit repository and output connectors: crawl Jackrabbit, Oak, Sling and AEM content, preserve JCR metadata and ACLs, and migrate governed documents back into JCR.">
+  <meta name="keywords" content="Apache Jackrabbit connector, Jackrabbit Oak, Sling connector, AEM ingestion, JCR repository, DavEx, JCR-SQL2, JCR migration, Zero-Trust ACL, OpenCrawling">
+  <meta name="author" content="OpenCrawling Core Team">
+  <link rel="canonical" href="https://opencrawling.org/blog/introducing-apache-jackrabbit-connectors.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://opencrawling.org/blog/introducing-apache-jackrabbit-connectors.html">
+  <meta property="og:title" content="From JCR to Governed RAG and Back: Introducing the Jackrabbit Connectors">
+  <meta property="og:description" content="Connect Apache Jackrabbit, Oak, Sling and AEM to governed ingestion and migration pipelines with paired repository and archive connectors.">
+  <meta property="og:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://opencrawling.org/blog/introducing-apache-jackrabbit-connectors.html">
+  <meta property="twitter:title" content="From JCR to Governed RAG and Back: Introducing the Jackrabbit Connectors">
+  <meta property="twitter:description" content="Crawl JCR content with native metadata and ACLs, then archive or migrate governed documents back into Jackrabbit and Oak.">
+  <meta property="twitter:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C3AED' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16M4 12h16M4 19h16M8 3v4m8 3v4m-8 3v4'/%3E%3C/svg%3E">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "From JCR to Governed RAG and Back: Introducing the Jackrabbit Connectors",
+    "description": "Meet the OpenCrawling Jackrabbit repository and output connectors: crawl Jackrabbit, Oak, Sling and AEM content, preserve JCR metadata and ACLs, and migrate governed documents back into JCR.",
+    "datePublished": "2026-12-03",
+    "author": { "@type": "Organization", "name": "OpenCrawling Core Team" },
+    "publisher": { "@type": "Organization", "name": "OpenCrawling", "logo": { "@type": "ImageObject", "url": "https://opencrawling.org/assets/logo-without-text-200px.png" } },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://opencrawling.org/blog/introducing-apache-jackrabbit-connectors.html" }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .blog-article-wrapper{max-width:900px;margin:0 auto;padding:6rem 2rem 4rem}.blog-hero{margin-bottom:3rem}.blog-meta{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}.blog-category-badge{font-size:.75rem;font-weight:700;padding:.35rem .9rem;border-radius:99px;background:linear-gradient(135deg,#6d28d9,#0891b2);color:#fff;letter-spacing:.05em;text-transform:uppercase}.blog-meta-date,.blog-meta-read{font-size:.875rem;color:var(--text-muted)}.blog-article-title{font-size:clamp(2rem,1.2rem + 3vw,3.35rem);font-weight:800;line-height:1.12;text-wrap:balance;background:linear-gradient(120deg,#f8fafc 10%,#c4b5fd 48%,#67e8f9 90%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:1.5rem}.blog-article-lead{font-size:1.15rem;line-height:1.85;color:var(--text-secondary);border-left:3px solid #8b5cf6;padding-left:1.25rem;margin-bottom:2.5rem}.blog-article-body h2{font-size:1.6rem;line-height:1.25;color:#f1f5f9;margin:2.6rem 0 1rem}.blog-article-body h2 .section-num{color:#a78bfa;font-size:1rem}.blog-article-body h3{font-size:1.15rem;color:#67e8f9;margin:1.8rem 0 .75rem}.blog-article-body p,.blog-article-body li{font-size:1rem;line-height:1.85;color:var(--text-secondary)}.blog-article-body p{margin-bottom:1.25rem}.blog-article-body ul,.blog-article-body ol{margin:1rem 0 1.5rem 1.5rem}.blog-article-body li{margin-bottom:.55rem}.blog-article-body strong{color:#f1f5f9}.blog-article-body code{background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.25);border-radius:4px;padding:.12em .4em;font-family:var(--font-mono);font-size:.88em;color:#c4b5fd;overflow-wrap:anywhere}.back-link-wrapper{margin-bottom:2.5rem}.back-link{color:var(--text-muted);text-decoration:none}.back-link:hover{color:#c4b5fd}.jcr-hero{position:relative;overflow:hidden;padding:2rem;margin:2rem 0 2.5rem;border:1px solid rgba(139,92,246,.3);border-radius:18px;background:radial-gradient(ellipse at 20% 0%,rgba(124,58,237,.18),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(6,182,212,.13),transparent 50%),#080d18}.jcr-hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(148,163,184,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.045) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(to bottom,black,transparent)}.jcr-hero>*{position:relative}.jcr-kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;font-weight:700;color:#a78bfa}.jcr-title{font:700 1.05rem 'Space Grotesk',sans-serif;color:#e2e8f0;margin:0 0 1.2rem}.jcr-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.65rem;align-items:stretch}.jcr-node{position:relative;min-height:112px;padding:1rem .85rem;border:1px solid rgba(148,163,184,.18);border-radius:12px;background:rgba(15,23,42,.86);display:flex;flex-direction:column;justify-content:center;gap:.45rem}.jcr-node:not(:last-child):after{content:"›";position:absolute;right:-.52rem;top:calc(50% - .8rem);z-index:2;color:#67e8f9;font-size:1.4rem;font-weight:700}.jcr-node b{font:600 .85rem 'Space Grotesk',sans-serif;color:#e2e8f0}.jcr-node small{font-size:.72rem;line-height:1.5;color:#94a3b8}.jcr-node.purple{border-color:rgba(167,139,250,.5);box-shadow:inset 0 0 24px rgba(124,58,237,.1)}.jcr-node.cyan{border-color:rgba(103,232,249,.42)}.jcr-icon{font-size:1.35rem}.jcr-caption{margin-top:1rem;color:#94a3b8;font-size:.78rem;text-align:center}.jcr-callout{padding:1.1rem 1.25rem;border-left:3px solid #22d3ee;border-radius:8px;background:rgba(6,182,212,.06);color:var(--text-secondary);line-height:1.75;margin:1.5rem 0}.jcr-callout strong{color:#e2e8f0}.jcr-table-wrap{overflow-x:auto;border:1px solid rgba(255,255,255,.08);border-radius:10px;margin:1.5rem 0 2rem}.jcr-table{width:100%;border-collapse:collapse;min-width:620px;font-size:.88rem}.jcr-table th{color:#c4b5fd;background:rgba(124,58,237,.1);text-align:left;padding:.8rem;border-bottom:1px solid rgba(167,139,250,.2)}.jcr-table td{padding:.8rem;color:var(--text-secondary);border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top;line-height:1.65}.jcr-table tr:last-child td{border-bottom:0}.article-cta{margin-top:3rem;padding:2rem;text-align:center;border:1px solid rgba(139,92,246,.3);border-radius:14px;background:rgba(124,58,237,.07)}.article-cta h2{color:#c4b5fd;margin-top:0}.article-cta p{color:var(--text-secondary)}.cta-buttons{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}@media(max-width:700px){.jcr-flow{grid-template-columns:1fr}.jcr-node{min-height:82px}.jcr-node:not(:last-child):after{content:"⌄";top:auto;bottom:-1rem;right:calc(50% - .4rem)}.blog-article-wrapper{padding:5.5rem 1.2rem 3rem}}
+  </style>
+</head>
+<body>
+  <div class="glow-bg-grid" aria-hidden="true"></div><div class="glow-blob glow-blob-1" aria-hidden="true"></div><div class="glow-blob glow-blob-2" aria-hidden="true"></div>
+  <header class="site-header"><div class="header-container">
+    <a href="../index.html" class="brand" id="nav-brand"><img src="../assets/logo-without-text-200px.png" alt="OpenCrawling Logo" class="brand-logo"><span class="brand-name">OpenCrawling</span></a>
+    <nav class="main-nav" aria-label="Main Navigation"><ul><li><a href="../index.html#features">Features</a></li><li><a href="../sdk.html">Java SDK</a></li><li><a href="../index.html#standard">Open Standard</a></li><li><a href="../index.html#getting-started">Quick Start</a></li><li><a href="../download.html">Download</a></li><li><a href="../mcp.html">MCP Server</a></li><li><a href="../observability.html">Observability</a></li><li><a href="../index.html#blog" class="active">Blog</a></li><li><a href="../comparison.html">Compare</a></li><li><a href="../deck/">Vision Deck</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <div class="header-actions"><button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle theme"><svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><a href="https://gitlab.com/opencrawling-group/opencrawling" target="_blank" rel="noopener noreferrer" class="github-btn" id="github-link"><span>Star</span></a><button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="Toggle Navigation" aria-expanded="false"><span></span><span></span><span></span></button></div>
+  </div></header>
+  <main class="blog-article-wrapper">
+    <div class="back-link-wrapper"><a href="../index.html#blog" class="back-link">&larr; Back to Blog Articles</a></div>
+    <header class="blog-hero"><div class="blog-meta"><span class="blog-category-badge">Connector Release</span><span class="blog-meta-date">December 3, 2026</span><span class="blog-meta-read">&bull; 8 min read</span></div>
+      <h1 class="blog-article-title">From JCR to Governed RAG and Back: Introducing the Jackrabbit Connectors</h1>
+      <p class="blog-article-lead">Your content tree already knows where every document belongs. The new OpenCrawling Jackrabbit connectors bring that structure into governed ingestion—and let you send documents back into JCR when migration or archival is the goal. Connect Apache Jackrabbit 2.x, Oak, Sling and AEM through a shared client, with repository crawling and archive output designed to understand the shape of the content, its metadata and its access rules. 🌳🔐</p>
+    </header>
+
+    <section class="jcr-hero" aria-label="Jackrabbit connector architecture">
+      <div class="jcr-kicker">One JCR model · Two connector directions</div><h2 class="jcr-title">Let the repository tree meet the ingestion stream</h2>
+      <div class="jcr-flow">
+        <div class="jcr-node"><span class="jcr-icon">🌳</span><b>Jackrabbit · Oak · AEM</b><small>JCR nodes, binaries, properties and policies</small></div>
+        <div class="jcr-node purple"><span class="jcr-icon">🔌</span><b>Repository Connector</b><small>DavEx or Sling · tree or query · ACL-aware</small></div>
+        <div class="jcr-node cyan"><span class="jcr-icon">📨</span><b>OIS + Kafka</b><small>Streamed content, metadata and access rules</small></div>
+        <div class="jcr-node"><span class="jcr-icon">🧠</span><b>Governed pipelines</b><small>Extract, chunk and embed—or migrate directly</small></div>
+        <div class="jcr-node purple"><span class="jcr-icon">📚</span><b>JCR Archive Output</b><small>Write hierarchy, properties, binaries and ACLs</small></div>
+      </div>
+      <p class="jcr-caption">A source-to-index path for RAG, plus a direct archive path for controlled migration.</p>
+    </section>
+
+    <article class="blog-article-body">
+      <h2><span class="section-num">01 / </span>One content model, two useful directions</h2>
+      <p>JCR repositories are more than collections of files. A document can carry a node type, mixins, namespaced properties, parent-child relationships, and inherited access-control entries. The connector pair is built around those details: the <code>oc-jackrabbit-repository-connector</code> reads them into Open Ingestion Standard (OIS) documents, while the <code>oc-jackrabbit-output-connector</code> writes governed documents into a JCR destination.</p>
+      <p>That gives teams two distinct routes. For knowledge discovery, crawl documents into the regular extraction, governance, chunking and embedding pipeline. For a repository migration, route the original document event directly to Jackrabbit output and preserve the binary without paying for text extraction or vectorization.</p>
+
+      <h2><span class="section-num">02 / </span>Speak DavEx or Sling</h2>
+      <p>Jackrabbit deployments do not all expose the same HTTP surface. The shared <code>oc-jackrabbit-client</code> keeps authentication, path handling, retries and protocol details behind one connector model.</p>
+      <div class="jcr-table-wrap"><table class="jcr-table"><thead><tr><th>Profile</th><th>Good fit</th><th>Discovery and content</th></tr></thead><tbody>
+        <tr><td><strong>DavEx</strong></td><td>Jackrabbit 2.x and Oak with JCR remoting</td><td>Tree reads use Sling-style JSON exports; paged queries use JCR-SQL2 over WebDAV SEARCH. Binary transfer uses WebDAV paths.</td></tr>
+        <tr><td><strong>Sling</strong></td><td>Oak, Apache Sling and Sling-compatible endpoints</td><td>Reads Sling JSON exports, traverses trees or uses an optional query endpoint, and can retrieve effective ACLs.</td></tr>
+        <tr><td><strong>AEM profile</strong></td><td>AEM deployments with DAM assets and QueryBuilder</td><td>Uses QueryBuilder pagination and understands <code>dam:Asset</code> metadata and original renditions.</td></tr>
+      </tbody></table></div>
+      <p>Choose <code>tree</code> crawling to walk from a configured root, or <code>query</code> crawling when the endpoint supports server-side selection and paging. The same connector can expose discovery and document-fetch operations for applications that need to explore a repository or fetch a specific document on demand.</p>
+
+      <h2><span class="section-num">03 / </span>Keep the useful parts of a JCR document</h2>
+      <p>The crawler recognizes common node profiles instead of treating every repository entry as an opaque blob:</p>
+      <ul>
+        <li><strong><code>nt:file</code>:</strong> Streams content from the associated <code>jcr:content</code> node and reads MIME type, modified time and custom properties.</li>
+        <li><strong><code>dam:Asset</code>:</strong> Reads the original rendition and captures asset metadata such as title, format, tags and custom namespaces.</li>
+        <li><strong>Structured content:</strong> Optionally serializes configured text properties from page or custom nodes, so meaningful CMS content can be indexed alongside files.</li>
+      </ul>
+      <p>Repository properties are retained as <code>jcr_prop_*</code> metadata, with standard fields mapped where appropriate. Large binaries can be identified from their declared size before download and represented as metadata-only <code>TOO_LARGE</code> documents according to the configured size limit.</p>
+
+      <h2><span class="section-num">04 / </span>ACLs travel with the content</h2>
+      <p>Permission fidelity is a requirement for enterprise retrieval. The connector reads effective Sling ACLs when available or walks ancestor <code>rep:policy</code> nodes to resolve inherited entries. Grant and deny ACEs are mapped into OIS security rules; supported restrictions are evaluated, while unreadable policies and unsupported restrictions fail closed.</p>
+      <div class="jcr-callout"><strong>Access is not guessed.</strong> If the connector cannot safely determine a document's permissions, it emits a closed security configuration. Optional handling of the <code>everyone</code> principal must be explicitly enabled.</div>
+      <p>For delta crawls, a persisted watermark and overlap window help absorb clock skew. Full reconciliation can emit OIS delete tombstones for nodes that disappeared; an empty-listing guard prevents a transient empty response from being mistaken for a request to delete the whole index.</p>
+
+      <h2><span class="section-num">05 / </span>Write back with migration intent</h2>
+      <p>The output connector implements the archive path for governed runs and migration jobs. It resolves a target hierarchy, streams the incoming binary to JCR, applies mapped metadata and can synchronize OIS permissions into native Jackrabbit or Sling ACEs.</p>
+      <ul>
+        <li><strong>Path layouts:</strong> <code>HIERARCHICAL</code>, <code>FLAT</code> or <code>DATE_PARTITIONED</code>.</li>
+        <li><strong>Conflict handling:</strong> <code>OVERWRITE</code>, <code>SKIP</code>, <code>RENAME</code> or version-aware writes for versionable nodes.</li>
+        <li><strong>Integrity:</strong> SHA-256 is calculated while the content streams; it can be recorded as JCR metadata or in an optional OIS sidecar.</li>
+        <li><strong>Deletes:</strong> Tombstones can delete the target, mark it deleted or be ignored according to policy.</li>
+        <li><strong>ACL synchronization:</strong> Native ACE updates use DavEx changes or Sling's ACE modification endpoint, with a fail-closed policy available for unmappable permissions.</li>
+      </ul>
+      <p>That direct archive route preserves bytes and avoids embedding work. If the destination is instead a search or vector store, select the normal RAG route and let the ingestion pipeline extract and index the content.</p>
+
+      <h2><span class="section-num">06 / </span>See the JCR flow</h2>
+      <p>Open the live simulator on the OpenCrawling homepage and choose <strong>Apache Jackrabbit / Oak / Sling</strong> as the source. It walks through a DavEx crawl, JCR metadata and ACL extraction, stream handoff, indexing and a reconciliation tombstone. Set the destination to <strong>Apache Jackrabbit / Oak</strong> to preview the direct migration path back into a JCR archive.</p>
+      <p>The result is a connector pair that respects how repositories are actually organized: one route makes governed knowledge searchable, and the other carries governed content into its next home.</p>
+    </article>
+
+    <section class="article-cta"><h2>Bring your JCR repository into the flow</h2><p>Explore the Jackrabbit source and archive paths in the simulator, then review the connector design and configuration details.</p><div class="cta-buttons"><a href="../index.html#simulator" class="btn btn-primary">Try the Live Simulator</a><a href="https://gitlab.com/opencrawling-group/opencrawling/-/wikis/home" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Read the Wiki</a></div></section>
+  </main>
+  <script src="../js/main.js"></script>
+</body>
+</html>

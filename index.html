@@ -385,7 +385,7 @@
           <path class="flow-line line-dashed" d="M595,285 L595,334" marker-end="url(#arrow-muted)" />
 
           <!-- Security below Outputs (dashed) -->
-          <path class="flow-line line-dashed" d="M862,334 L862,354" marker-end="url(#arrow-muted)" />
+          <path class="flow-line line-dashed" d="M862,354 L862,360" marker-end="url(#arrow-muted)" />
 
           <!-- Dynamic Ingestion Particles -->
           <circle id="anim-particle-1" r="5" fill="#C084FC" filter="url(#glow-effect)" />
@@ -395,9 +395,9 @@
 
           <!-- Node 1: Sources -->
           <g class="node-group" data-node="sources">
-            <rect x="10" y="75" width="275" height="310" rx="12" class="node-bg" />
+            <rect x="10" y="75" width="275" height="320" rx="12" class="node-bg" />
             <text x="148" y="97" class="node-title">Content Sources</text>
-            <text x="148" y="112" class="node-desc" style="fill:#A5B4FC; font-weight:600;">22 Repository Connectors</text>
+            <text x="148" y="112" class="node-desc" style="fill:#A5B4FC; font-weight:600;">23 Repository Connectors</text>
             <line x1="22" y1="120" x2="273" y2="120" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
             
             <!-- Column 1: Cloud & ECM -->
@@ -414,6 +414,7 @@
             <text x="22" y="295" class="node-sub">🏛️ Doxis 4 ECM</text>
             <text x="22" y="311" class="node-sub">📑 OASIS CMIS</text>
             <text x="22" y="327" class="node-sub">🎫 Zammad ITSM</text>
+            <text x="22" y="343" class="node-sub">🌳 Jackrabbit / Oak</text>
 
             <!-- Column 2: Data & Workflows -->
             <text x="148" y="136" class="node-category-header">DATA &amp; BPMN</text>
@@ -429,8 +430,8 @@
             <text x="148" y="295" class="node-sub">📧 Email (IMAP/mbox)</text>
 
             <!-- Bottom feature pill -->
-            <rect x="42" y="348" width="210" height="24" rx="12" fill="rgba(124,58,237,0.12)" stroke="rgba(168,85,247,0.3)" />
-            <text x="148" y="364" class="node-desc" style="fill:#D8B4FE; font-weight:600;">⚡ Java 25 Virtual Threads</text>
+            <rect x="42" y="359" width="210" height="24" rx="12" fill="rgba(124,58,237,0.12)" stroke="rgba(168,85,247,0.3)" />
+            <text x="148" y="375" class="node-desc" style="fill:#D8B4FE; font-weight:600;">⚡ Java 25 Virtual Threads</text>
           </g>
 
           <!-- Node 2: Ingestion Core -->
@@ -456,7 +457,7 @@
 
           <!-- Node 4: Outputs & Sinks -->
           <g class="node-group" data-node="outputs">
-            <rect x="725" y="97" width="275" height="237" rx="12" class="node-bg" />
+            <rect x="725" y="97" width="275" height="257" rx="12" class="node-bg" />
             <text x="862" y="117" class="node-title">Outputs &amp; Sinks</text>
             <text x="862" y="131" class="node-desc" style="fill:#7DD3FC; font-weight:600;">RAG &amp; Enterprise Archival</text>
             <line x1="737" y1="138" x2="988" y2="138" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
@@ -483,10 +484,11 @@
             <text x="863" y="264" class="node-sub">🧊 Apache Iceberg</text>
             <text x="863" y="280" class="node-sub">🏛️ Doxis 4 ECM</text>
             <text x="863" y="296" class="node-sub">📁 File System</text>
+            <text x="863" y="312" class="node-sub">🌳 Jackrabbit / Oak JCR</text>
 
             <!-- Bottom ACL tag -->
-            <rect x="757" y="306" width="210" height="20" rx="10" fill="rgba(6,182,212,0.12)" stroke="rgba(34,211,238,0.3)" />
-            <text x="862" y="320" class="node-desc" style="fill:#67E8F9; font-weight:600;">🔒 Zero-Trust OIS ACLs</text>
+            <rect x="757" y="326" width="210" height="20" rx="10" fill="rgba(6,182,212,0.12)" stroke="rgba(34,211,238,0.3)" />
+            <text x="862" y="340" class="node-desc" style="fill:#67E8F9; font-weight:600;">🔒 Zero-Trust OIS ACLs</text>
           </g>
 
           <!-- Node 5: Admin React UI (Top Center-Left) -->
@@ -692,6 +694,7 @@
             <option value="email">Email (IMAP/IMAPS, mbox, Maildir, EML)</option>
             <option value="grpc-push">gRPC Push Stream (HTTP/2 &amp; Protobuf v3)</option>
             <option value="doxis">Doxis 4 ECM (Intelligent Content Automation)</option>
+            <option value="jackrabbit">Apache Jackrabbit / Oak / Sling (DavEx &amp; JCR)</option>
             <option value="jdbc">Relational Database (JDBC / PostgreSQL)</option>
             <option value="cmis">OASIS CMIS (ECM Repository)</option>
             <option value="aps">Alfresco Process Services (APS)</option>
@@ -717,6 +720,7 @@
             <option value="seatunnel">Apache SeaTunnel (Distributed Fan-Out)</option>
             <option value="iceberg">Apache Iceberg (Parquet Lakehouse &amp; Dynamic Schema Evolution)</option>
             <option value="doxis">Doxis 4 ECM (CSB REST API, E-File Filing &amp; Blueline Zero-Copy)</option>
+            <option value="jackrabbit">Apache Jackrabbit / Oak (JCR Archive, Migration Mode)</option>
             <option value="luxir">Luxir Hybrid Search Engine</option>
             <option value="pgvector">PostgreSQL + pgvector</option>
             <option value="milvus">Milvus Standalone</option>
@@ -1017,6 +1021,21 @@ public class SampleRepositoryConnector implements RepositoryConnector {
     </div>
 
     <div class="blog-grid">
+      <article class="blog-card glass">
+        <div class="blog-card-meta">
+          <span class="blog-badge badge-new" style="background: linear-gradient(135deg, #6D28D9, #0891B2); color: #FFFFFF;">Connector Release</span>
+          <span class="blog-date">December 3, 2026</span>
+          <span class="blog-read-time">8 min read</span>
+        </div>
+        <h3 class="blog-card-title"><a href="blog/introducing-apache-jackrabbit-connectors.html">From JCR to Governed RAG and Back: Introducing the Jackrabbit Connectors</a></h3>
+        <p class="blog-excerpt">
+          Meet the paired <strong>Jackrabbit repository and output connectors</strong> for Apache Jackrabbit 2.x, Oak, Sling and AEM. Crawl JCR trees or paged queries, stream <code>nt:file</code> and <code>dam:Asset</code> content, preserve metadata and fail-closed ACLs, then archive governed documents back into JCR with migration mode, conflict handling and tombstones.
+        </p>
+        <div class="blog-card-footer">
+          <a href="blog/introducing-apache-jackrabbit-connectors.html" class="card-link">Read Article: Jackrabbit Connectors &rarr;</a>
+        </div>
+      </article>
+
       <article class="blog-card glass">
         <div class="blog-card-meta">
           <span class="blog-badge badge-new" style="background: linear-gradient(135deg, #0F766E, #06B6D4); color: #FFFFFF;">Connector Release</span>
