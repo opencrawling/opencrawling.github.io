@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://opencrawling.org/blog/introducing-apache-pony-mail-repository-connector.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://opencrawling.org/blog/introducing-apache-jackrabbit-connectors.html</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>

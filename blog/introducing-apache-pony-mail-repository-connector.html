@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>Every Thread Has a Context: Apache Pony Mail Connector - OpenCrawling</title>
+  <meta name="description" content="Introduce the OpenCrawling Apache Pony Mail Repository Connector: ingest Foal mailing-list archives through its REST API or read-only Elasticsearch/OpenSearch indices with MIME parsing, thread metadata and fail-closed ACLs.">
+  <meta name="keywords" content="Apache Pony Mail connector, Pony Mail Foal, mailing list archive, Elasticsearch, OpenSearch, MIME, email threading, Zero-Trust ACL, OpenCrawling">
+  <meta name="author" content="OpenCrawling Core Team">
+  <link rel="canonical" href="https://opencrawling.org/blog/introducing-apache-pony-mail-repository-connector.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://opencrawling.org/blog/introducing-apache-pony-mail-repository-connector.html">
+  <meta property="og:title" content="Every Thread Has a Context: Apache Pony Mail Connector">
+  <meta property="og:description" content="Turn mailing-list archives into governed, searchable knowledge with API and direct index modes, thread-aware parsing, attachments and explicit list ACLs.">
+  <meta property="og:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://opencrawling.org/blog/introducing-apache-pony-mail-repository-connector.html">
+  <meta property="twitter:title" content="Every Thread Has a Context: Apache Pony Mail Connector">
+  <meta property="twitter:description" content="Bring Apache Pony Mail Foal archives into governed ingestion with REST API and direct Elasticsearch/OpenSearch index modes.">
+  <meta property="twitter:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306B6D4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16M4 12h16M4 19h16M8 3v4m8 3v4m-8 3v4'/%3E%3C/svg%3E">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Every Thread Has a Context: Apache Pony Mail Repository Connector",
+    "description": "Introduce the OpenCrawling Apache Pony Mail Repository Connector: ingest Foal mailing-list archives through its REST API or read-only Elasticsearch/OpenSearch indices with MIME parsing, thread metadata and fail-closed ACLs.",
+    "datePublished": "2026-12-03",
+    "author": { "@type": "Organization", "name": "OpenCrawling Core Team" },
+    "publisher": { "@type": "Organization", "name": "OpenCrawling", "logo": { "@type": "ImageObject", "url": "https://opencrawling.org/assets/logo-without-text-200px.png" } },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://opencrawling.org/blog/introducing-apache-pony-mail-repository-connector.html" }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .blog-article-wrapper{max-width:900px;margin:0 auto;padding:6rem 2rem 4rem}.blog-hero{margin-bottom:3rem}.blog-meta{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}.blog-category-badge{font-size:.75rem;font-weight:700;padding:.35rem .9rem;border-radius:99px;background:linear-gradient(135deg,#0e7490,#7c3aed);color:#fff;letter-spacing:.05em;text-transform:uppercase}.blog-meta-date,.blog-meta-read{font-size:.875rem;color:var(--text-muted)}.blog-article-title{font-size:clamp(2rem,1.2rem + 3vw,3.35rem);font-weight:800;line-height:1.12;text-wrap:balance;background:linear-gradient(115deg,#f8fafc 8%,#67e8f9 48%,#c4b5fd 92%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:1.5rem}.blog-article-lead{font-size:1.15rem;line-height:1.85;color:var(--text-secondary);border-left:3px solid #22d3ee;padding-left:1.25rem;margin-bottom:2.5rem}.blog-article-body h2{font-size:1.6rem;line-height:1.25;color:#f1f5f9;margin:2.6rem 0 1rem}.blog-article-body h2 .section-num{color:#67e8f9;font-size:1rem}.blog-article-body h3{font-size:1.15rem;color:#c4b5fd;margin:1.8rem 0 .75rem}.blog-article-body p,.blog-article-body li{font-size:1rem;line-height:1.85;color:var(--text-secondary)}.blog-article-body p{margin-bottom:1.25rem}.blog-article-body ul,.blog-article-body ol{margin:1rem 0 1.5rem 1.5rem}.blog-article-body li{margin-bottom:.55rem}.blog-article-body strong{color:#f1f5f9}.blog-article-body code{background:rgba(6,182,212,.1);border:1px solid rgba(34,211,238,.22);border-radius:4px;padding:.12em .4em;font-family:var(--font-mono);font-size:.88em;color:#a5f3fc;overflow-wrap:anywhere}.back-link-wrapper{margin-bottom:2.5rem}.back-link{color:var(--text-muted);text-decoration:none}.back-link:hover{color:#67e8f9}.mail-hero{position:relative;overflow:hidden;padding:2rem;margin:2rem 0 2.5rem;border:1px solid rgba(34,211,238,.3);border-radius:18px;background:radial-gradient(ellipse at 12% 0%,rgba(6,182,212,.18),transparent 52%),radial-gradient(ellipse at 92% 100%,rgba(124,58,237,.18),transparent 50%),#080d18}.mail-hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(165,243,252,.2) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(to bottom,black,transparent)}.mail-hero>*{position:relative}.mail-kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;font-weight:700;color:#67e8f9}.mail-title{font:700 1.08rem 'Space Grotesk',sans-serif;color:#e2e8f0;margin:0 0 1.2rem}.mail-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;align-items:stretch}.mail-node{position:relative;min-height:124px;padding:1rem .9rem;border:1px solid rgba(148,163,184,.18);border-radius:13px;background:rgba(15,23,42,.88);display:flex;flex-direction:column;justify-content:center;gap:.45rem}.mail-node:not(:last-child):after{content:"↗";position:absolute;right:-.68rem;top:calc(50% - .7rem);z-index:2;color:#67e8f9;font-size:1.15rem;font-weight:700}.mail-node b{font:600 .85rem 'Space Grotesk',sans-serif;color:#e2e8f0}.mail-node small{font-size:.73rem;line-height:1.5;color:#94a3b8}.mail-node.cyan{border-color:rgba(103,232,249,.45);box-shadow:inset 0 0 24px rgba(6,182,212,.1)}.mail-node.purple{border-color:rgba(167,139,250,.48)}.mail-icon{font-size:1.5rem}.mail-caption{margin-top:1rem;color:#94a3b8;font-size:.78rem;text-align:center}.mail-callout{padding:1.1rem 1.25rem;border-left:3px solid #a78bfa;border-radius:8px;background:rgba(124,58,237,.07);color:var(--text-secondary);line-height:1.75;margin:1.5rem 0}.mail-callout strong{color:#e2e8f0}.mail-table-wrap{overflow-x:auto;border:1px solid rgba(255,255,255,.08);border-radius:10px;margin:1.5rem 0 2rem}.mail-table{width:100%;border-collapse:collapse;min-width:620px;font-size:.88rem}.mail-table th{color:#a5f3fc;background:rgba(6,182,212,.09);text-align:left;padding:.8rem;border-bottom:1px solid rgba(103,232,249,.2)}.mail-table td{padding:.8rem;color:var(--text-secondary);border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top;line-height:1.65}.mail-table tr:last-child td{border-bottom:0}.article-cta{margin-top:3rem;padding:2rem;text-align:center;border:1px solid rgba(34,211,238,.28);border-radius:14px;background:rgba(6,182,212,.06)}.article-cta h2{color:#a5f3fc;margin-top:0}.article-cta p{color:var(--text-secondary)}.cta-buttons{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}@media(max-width:700px){.mail-flow{grid-template-columns:1fr}.mail-node{min-height:88px}.mail-node:not(:last-child):after{content:"↓";top:auto;bottom:-1rem;right:calc(50% - .4rem)}.blog-article-wrapper{padding:5.5rem 1.2rem 3rem}}
+  </style>
+</head>
+<body>
+  <div class="glow-bg-grid" aria-hidden="true"></div><div class="glow-blob glow-blob-1" aria-hidden="true"></div><div class="glow-blob glow-blob-2" aria-hidden="true"></div>
+  <header class="site-header"><div class="header-container">
+    <a href="../index.html" class="brand" id="nav-brand"><img src="../assets/logo-without-text-200px.png" alt="OpenCrawling Logo" class="brand-logo"><span class="brand-name">OpenCrawling</span></a>
+    <nav class="main-nav" aria-label="Main Navigation"><ul><li><a href="../index.html#features">Features</a></li><li><a href="../sdk.html">Java SDK</a></li><li><a href="../index.html#standard">Open Standard</a></li><li><a href="../index.html#getting-started">Quick Start</a></li><li><a href="../download.html">Download</a></li><li><a href="../mcp.html">MCP Server</a></li><li><a href="../observability.html">Observability</a></li><li><a href="../index.html#blog" class="active">Blog</a></li><li><a href="../comparison.html">Compare</a></li><li><a href="../deck/">Vision Deck</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <div class="header-actions"><button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle theme"><svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41-1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><a href="https://gitlab.com/opencrawling-group/opencrawling" target="_blank" rel="noopener noreferrer" class="github-btn" id="github-link"><span>Star</span></a><button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="Toggle Navigation" aria-expanded="false"><span></span><span></span><span></span></button></div>
+  </div></header>
+  <main class="blog-article-wrapper">
+    <div class="back-link-wrapper"><a href="../index.html#blog" class="back-link">&larr; Back to Blog Articles</a></div>
+    <header class="blog-hero"><div class="blog-meta"><span class="blog-category-badge">Connector Release</span><span class="blog-meta-date">December 3, 2026</span><span class="blog-meta-read">&bull; 8 min read</span></div>
+      <h1 class="blog-article-title">Every Thread Has a Context: Introducing the Apache Pony Mail Repository Connector</h1>
+      <p class="blog-article-lead">Mailing lists are where open source projects make decisions in public: design debates, release plans, bug hunts and the reasoning behind the code. Today, OpenCrawling adds an Apache Pony Mail (Foal) repository connector that turns those archive threads into governed, searchable knowledge—while keeping message structure, attachments, permalinks and list-level access rules in view. 🐴📬</p>
+    </header>
+
+    <section class="mail-hero" aria-label="Pony Mail connector architecture">
+      <div class="mail-kicker">The archive is more than a mailbox</div><h2 class="mail-title">From list archive to permission-aware knowledge</h2>
+      <div class="mail-flow">
+        <div class="mail-node"><span class="mail-icon">📬</span><b>Apache Pony Mail · Foal</b><small>Lists, archive messages, source and attachments</small></div>
+        <div class="mail-node cyan"><span class="mail-icon">🔎</span><b>API or Direct Index</b><small>Polite REST crawl or read-only ES / OpenSearch</small></div>
+        <div class="mail-node purple"><span class="mail-icon">🧵</span><b><code>oc-mail-core</code></b><small>MIME, attachments, normalized headers and threads</small></div>
+        <div class="mail-node"><span class="mail-icon">🛡️</span><b>Governed Ingestion</b><small>OIS ACLs, chunks, embeddings and secure retrieval</small></div>
+      </div>
+      <p class="mail-caption">Preserve the conversation and the rules around who may read it.</p>
+    </section>
+
+    <article class="blog-article-body">
+      <h2><span class="section-num">01 / </span>Make project memory searchable</h2>
+      <p>The important answer in a mailing-list archive is often spread across a thread. A proposal links to a patch; a reviewer spots an edge case; a release manager records the final decision. Indexing messages as unrelated blobs loses that connective tissue.</p>
+      <p>The new <code>oc-ponymail-repository-connector</code> reads Apache Pony Mail (Foal) archives and reuses OpenCrawling's shared <code>oc-mail-core</code> for RFC 5322/MIME parsing, attachment handling, message metadata and computed thread IDs. Documents keep stable <code>ponymail://</code> identities plus web permalinks back to the original archive.</p>
+
+      <h2><span class="section-num">02 / </span>Choose the access path that fits</h2>
+      <div class="mail-table-wrap"><table class="mail-table"><thead><tr><th>Mode</th><th>Connects to</th><th>Why choose it</th></tr></thead><tbody>
+        <tr><td><strong>REST API</strong> (default)</td><td>Foal <code>/api/*.json</code> endpoints</td><td>Uses the archive's list directory and stats APIs, supports optional bearer or session credentials, and is a natural fit for scoped and incremental crawls.</td></tr>
+        <tr><td><strong>Direct Index</strong></td><td>Read-only Elasticsearch or OpenSearch Pony Mail indices</td><td>Uses <code>search_after</code> against the archive indices for large self-hosted deployments and unattended private-list crawls.</td></tr>
+      </tbody></table></div>
+      <p>API mode discovers lists, checks whether a list has changed, then reads archive windows. If a month is too large, the connector splits it into smaller date ranges. Request pacing, bounded concurrency and retry handling help keep the crawl considerate of the archive service.</p>
+      <p>Index mode reads the <code>mbox</code>, <code>source</code> and <code>attachment</code> index families without writing to them. It paginates in archive order and retrieves the original RFC 5322 source when available, then passes that source through the same mail parsing path as API mode.</p>
+
+      <h2><span class="section-num">03 / </span>Keep messages, attachments and threads together</h2>
+      <p>Messages are parsed into useful text and structured <code>mail.*</code> fields such as sender, recipients, subject, date and <code>mail.threadId</code>. Depending on configuration, attachments can be emitted as linked child documents with inherited permissions. The archive permalink remains available as a normal URL field for human review.</p>
+      <div class="mail-callout"><strong>Built for both discovery and retrieval.</strong> The connector supports repository exploration and dry-run discovery, as well as fetching an individual message through its canonical ID—so an agent or application can inspect a list before asking for a specific document.</div>
+      <p>When raw source is unavailable through the API, the connector can fall back to the parsed email endpoint and mark that source limitation in metadata. That keeps the document useful while making the difference visible to downstream consumers.</p>
+
+      <h2><span class="section-num">04 / </span>List privacy is explicit</h2>
+      <p>Mailing-list visibility becomes document security. Public lists require an explicit <code>publicAcl</code> setting; they are never made public automatically. Private lists need a named ACL mapping or a configured private-list template. If a private list has no mapping, the connector skips it instead of guessing.</p>
+      <p>Direct index mode bypasses Pony Mail's own application authorization layer, so it requires explicit ACL configuration before it starts. This keeps private archive content behind an intentional OpenCrawling policy, with OIS permissions carried through chunking and secure retrieval.</p>
+
+      <h2><span class="section-num">05 / </span>Incremental without careless deletes</h2>
+      <p>API crawls can use Foal's lightweight <code>since</code> probe to avoid re-fetching unchanged lists, while saved crawl state tracks message identities and archive windows. Periodic full rescans reconcile older content; if any requested window fails or reaches a safety cap, that list's deletion tombstones are suppressed for the run.</p>
+      <p>In direct index mode, records marked <code>deleted=true</code> become OIS delete tombstones directly. In either mode, deletions can flow through the normal ingestion pipeline to remove stale chunks from downstream indexes.</p>
+
+      <h2><span class="section-num">06 / </span>Try a thread in the simulator</h2>
+      <p>On the OpenCrawling homepage, choose <strong>Apache Pony Mail (Foal API &amp; Direct Index)</strong> as the content source. The simulation follows list discovery, change detection, bounded archive reads, MIME and attachment parsing, list ACL mapping and a deletion event into the selected destination.</p>
+      <p>For bulk imports of large public Apache archives, monthly <code>.mbox</code> exports can be ingested with OpenCrawling's Email Repository Connector. Use the Pony Mail connector's incremental API mode to keep that archive current afterward.</p>
+    </article>
+
+    <section class="article-cta"><h2>Bring project conversations into governed search</h2><p>Explore the Pony Mail source flow in the simulator and see how archive context can travel into your OpenCrawling pipeline.</p><div class="cta-buttons"><a href="../index.html#simulator" class="btn btn-primary">Try the Live Simulator</a><a href="https://gitlab.com/opencrawling-group/opencrawling/-/wikis/home" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Read the Wiki</a></div></section>
+  </main>
+  <script src="../js/main.js"></script>
+</body>
+</html>

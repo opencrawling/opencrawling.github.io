@@ -397,7 +397,7 @@
           <g class="node-group" data-node="sources">
             <rect x="10" y="75" width="275" height="320" rx="12" class="node-bg" />
             <text x="148" y="97" class="node-title">Content Sources</text>
-            <text x="148" y="112" class="node-desc" style="fill:#A5B4FC; font-weight:600;">23 Repository Connectors</text>
+            <text x="148" y="112" class="node-desc" style="fill:#A5B4FC; font-weight:600;">24 Repository Connectors</text>
             <line x1="22" y1="120" x2="273" y2="120" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
             
             <!-- Column 1: Cloud & ECM -->
@@ -428,6 +428,7 @@
             <text x="148" y="263" class="node-sub">🕸️ Web Crawler</text>
             <text x="148" y="279" class="node-sub">🕷️ StormCrawler</text>
             <text x="148" y="295" class="node-sub">📧 Email (IMAP/mbox)</text>
+            <text x="148" y="311" class="node-sub">📬 Apache Pony Mail</text>
 
             <!-- Bottom feature pill -->
             <rect x="42" y="359" width="210" height="24" rx="12" fill="rgba(124,58,237,0.12)" stroke="rgba(168,85,247,0.3)" />
@@ -692,6 +693,7 @@
             <option value="documentum">OpenText Documentum (REST Services / DQL)</option>
             <option value="zammad">Zammad Helpdesk &amp; Knowledge Base (REST API v1)</option>
             <option value="email">Email (IMAP/IMAPS, mbox, Maildir, EML)</option>
+            <option value="ponymail">Apache Pony Mail (Foal API &amp; Direct Index)</option>
             <option value="grpc-push">gRPC Push Stream (HTTP/2 &amp; Protobuf v3)</option>
             <option value="doxis">Doxis 4 ECM (Intelligent Content Automation)</option>
             <option value="jackrabbit">Apache Jackrabbit / Oak / Sling (DavEx &amp; JCR)</option>
@@ -1021,6 +1023,21 @@ public class SampleRepositoryConnector implements RepositoryConnector {
     </div>
 
     <div class="blog-grid">
+      <article class="blog-card glass">
+        <div class="blog-card-meta">
+          <span class="blog-badge badge-new" style="background: linear-gradient(135deg, #0E7490, #7C3AED); color: #FFFFFF;">Connector Release</span>
+          <span class="blog-date">December 3, 2026</span>
+          <span class="blog-read-time">8 min read</span>
+        </div>
+        <h3 class="blog-card-title"><a href="blog/introducing-apache-pony-mail-repository-connector.html">Every Thread Has a Context: Introducing the Apache Pony Mail Repository Connector</a></h3>
+        <p class="blog-excerpt">
+          Turn Apache Pony Mail (Foal) archives into governed, searchable knowledge with the new <strong>oc-ponymail-repository-connector</strong>. Choose the Foal REST API or direct read-only Elasticsearch/OpenSearch index mode, preserve MIME structure, attachments and thread IDs with <code>oc-mail-core</code>, and carry explicit list-level ACLs and deletion tombstones through ingestion.
+        </p>
+        <div class="blog-card-footer">
+          <a href="blog/introducing-apache-pony-mail-repository-connector.html" class="card-link">Read Article: Pony Mail Connector &rarr;</a>
+        </div>
+      </article>
+
       <article class="blog-card glass">
         <div class="blog-card-meta">
           <span class="blog-badge badge-new" style="background: linear-gradient(135deg, #6D28D9, #0891B2); color: #FFFFFF;">Connector Release</span>
