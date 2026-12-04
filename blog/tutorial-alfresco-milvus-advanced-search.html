@@ -183,13 +183,14 @@ ls -1 tutorials/
           <li>Optional: <strong>Node.js 18+</strong> (<code>npx @modelcontextprotocol/inspector</code>) to explore MCP tools interactively in your browser.</li>
         </ul>
 
-        <h2><span class="section-num">02.</span>Boot Alfresco 26.1.0, Milvus 2.5.10, Attu &amp; OpenCrawling (<code>mode: local</code>)</h2>
+        <h2><span class="section-num">02.</span>Boot Alfresco 26.1.0, Milvus 2.5.10, Playground, Attu &amp; OpenCrawling (<code>mode: local</code>)</h2>
         <p>
           Start the complete stack with one script. It launches all services and polls every readiness probe before printing credentials and URLs:
         </p>
 
         <pre tabindex="0"><code>./tutorials/alfresco-milvus-advanced-search/scripts/start-env.sh
-# Optional: pass BUILD_IMAGES=true to build OpenCrawling images from your local checkout</code></pre>
+# To build and use OpenCrawling images from this checkout (including Phoenix tracing support):
+BUILD_IMAGES=true ./tutorials/alfresco-milvus-advanced-search/scripts/start-env.sh</code></pre>
 
         <div class="table-wrapper" tabindex="0">
           <table class="config-table">
@@ -208,6 +209,11 @@ ls -1 tutorials/
                 <td><code>admin</code> / <code>TutorialPassword123!</code> (Local Database Auth)</td>
               </tr>
               <tr>
+                <th scope="row">Milvus Hybrid Search Playground</th>
+                <td><code>http://localhost:8088</code></td>
+                <td>Compare Dense HNSW, BM25, <code>RRFRanker</code>, and adjustable <code>WeightedRanker</code> across tutorial personas.</td>
+              </tr>
+              <tr>
                 <th scope="row">Milvus Attu Visual UI</th>
                 <td><code>http://localhost:8000</code></td>
                 <td>Pre-connected to <code>milvus-standalone:19530</code> (<code>root:Milvus</code>)</td>
@@ -216,6 +222,11 @@ ls -1 tutorials/
                 <th scope="row">Milvus gRPC &amp; REST v2</th>
                 <td><code>http://localhost:19530</code></td>
                 <td>Token <code>root:Milvus</code>; healthz on <code>:9091/healthz</code></td>
+              </tr>
+              <tr>
+                <th scope="row">Arize Phoenix Trace UI</th>
+                <td><code>http://localhost:6006</code></td>
+                <td>Local tutorial login is disabled; open the <code>alfresco-milvus-tutorial</code> project after traces arrive.</td>
               </tr>
               <tr>
                 <th scope="row">Alfresco Share &amp; Workspace</th>
@@ -230,6 +241,10 @@ ls -1 tutorials/
             </tbody>
           </table>
         </div>
+
+        <p>
+          Phoenix receives OpenTelemetry traces over OTLP/HTTP. After a job run or MCP request emits spans, the <code>alfresco-milvus-tutorial</code> project appears in Phoenix. The local Compose stack sets <code>PHOENIX_ENABLE_AUTH=false</code> for this tutorial and assigns that project name to OpenCrawling services. Use <code>BUILD_IMAGES=true</code> when you need to build the updated OpenCrawling images from your checkout.
+        </p>
 
         <div class="callout-box info">
           <span class="callout-icon">&#128274;</span>
@@ -371,6 +386,15 @@ and not ARRAY_CONTAINS_ANY(security_denied_read, ["public", "bob", "user:bob", "
         <p>
           You can also open <strong>Attu UI (<code>http://localhost:8000</code>)</strong> &rarr; <strong>Collections</strong> &rarr; <strong><code>enterprise_kb</code></strong> to inspect every field, index, and entity visually and experiment with your own Milvus filter expressions.
         </p>
+
+        <h3>Visual Tools in the Tutorial</h3>
+        <ul>
+          <li><strong><a href="http://localhost:8088">Milvus Hybrid Search Playground</a>:</strong> switch between <code>alice</code>, <code>bob</code>, <code>charlie</code>, and <code>guest</code>; compare Dense HNSW, pure BM25, hybrid <code>RRFRanker</code>, and a live <code>WeightedRanker</code> slider; inspect ACL filters and multi-chunk results.</li>
+          <li><strong><a href="http://localhost:3000">OpenCrawling Admin UI</a>:</strong> configure connectors and jobs, manage local users, and review execution reports and audit data.</li>
+          <li><strong><a href="http://localhost:8000">Milvus Attu</a>:</strong> browse the <code>enterprise_kb</code> collection, schema, indexes, and stored entities.</li>
+          <li><strong><a href="http://localhost:8081/share/">Alfresco Share</a> / <a href="http://localhost:8081/workspace/">Workspace</a>:</strong> inspect the sample documents and their permissions in Alfresco.</li>
+          <li><strong><a href="http://localhost:6006">Arize Phoenix</a>:</strong> explore OpenTelemetry traces in the <code>alfresco-milvus-tutorial</code> project after the first spans arrive.</li>
+        </ul>
 
         <h2><span class="section-num">06.</span>Authenticated MCP Inspector, Multi-Chunk Reassembly &amp; DuckDB Reports</h2>
         <p>
