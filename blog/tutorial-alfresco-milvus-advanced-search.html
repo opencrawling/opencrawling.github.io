@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hands-On Tutorial: Alfresco Content Services, Milvus 2.5 Hybrid Search (BM25 + HNSW), Attu UI, Local Auth &amp; Zero-Trust MCP - OpenCrawling</title>
+  <meta name="description" content="Complete step-by-step tutorial: ingest Alfresco Content Services 26.1.0 into Milvus 2.5.10 with native BM25 + HNSW hybrid search, RRFRanker and WeightedRanker comparison, push-down ARRAY_CONTAINS_ANY Zero-Trust ACLs, scalar indexes, multi-chunk reassembly, Attu UI, and OpenCrawling Local Database Authentication (mode: local).">
+  <meta name="keywords" content="OpenCrawling tutorial, Milvus 2.5, Hybrid Search, BM25, HNSW, RRFRanker, WeightedRanker, Alfresco Content Services, Attu UI, Zero-Trust ACL, ARRAY_CONTAINS_ANY, Local Authentication, JWT, MCP Inspector, DuckDB, Docker Compose">
+  <meta name="author" content="OpenCrawling Core Team">
+  <link rel="canonical" href="https://opencrawling.org/blog/tutorial-alfresco-milvus-advanced-search.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://opencrawling.org/blog/tutorial-alfresco-milvus-advanced-search.html">
+  <meta property="og:title" content="Hands-On Tutorial: Alfresco Content Services, Milvus 2.5 Hybrid Search (BM25 + HNSW), Attu UI, Local Auth &amp; Zero-Trust MCP">
+  <meta property="og:description" content="Run a self-contained local lab combining Alfresco 26.1.0, Milvus 2.5.10 native BM25 + HNSW hybrid search, Attu visual explorer, push-down ACL filtering, and OpenCrawling's built-in local JWT authentication.">
+  <meta property="og:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://opencrawling.org/blog/tutorial-alfresco-milvus-advanced-search.html">
+  <meta property="twitter:title" content="Hands-On Tutorial: Alfresco Content Services, Milvus 2.5 Hybrid Search (BM25 + HNSW), Attu UI, Local Auth &amp; Zero-Trust MCP">
+  <meta property="twitter:description" content="Run a self-contained local lab combining Alfresco 26.1.0, Milvus 2.5.10 native BM25 + HNSW hybrid search, Attu visual explorer, push-down ACL filtering, and OpenCrawling's built-in local JWT authentication.">
+  <meta property="twitter:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310B981' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/%3E%3C/svg%3E">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Hands-On Tutorial: Alfresco Content Services, Milvus 2.5 Hybrid Search (BM25 + HNSW), Attu UI, Local Auth & Zero-Trust MCP",
+    "description": "Complete step-by-step tutorial demonstrating Alfresco 26.1.0 ingestion into Milvus 2.5.10 with native BM25 + HNSW hybrid search, RRFRanker vs WeightedRanker, push-down ARRAY_CONTAINS_ANY ACLs, scalar indexes, multi-chunk reassembly, Attu UI, and OpenCrawling local database authentication.",
+    "datePublished": "2026-12-04",
+    "author": { "@type": "Organization", "name": "OpenCrawling Core Team" },
+    "publisher": { "@type": "Organization", "name": "OpenCrawling", "logo": { "@type": "ImageObject", "url": "https://opencrawling.org/assets/logo-without-text-200px.png" } },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://opencrawling.org/blog/tutorial-alfresco-milvus-advanced-search.html" }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .blog-article-wrapper { max-width: 860px; margin: 0 auto; padding: 6rem 2rem 4rem; }
+    .blog-hero { margin-bottom: 3rem; }
+    .blog-meta { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .blog-category-badge { font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.9rem; border-radius: 99px; background: linear-gradient(135deg, #0EA5E9, #10B981); color: #052E16; letter-spacing: 0.05em; text-transform: uppercase; }
+    .blog-meta-date, .blog-meta-read { font-size: 0.85rem; color: var(--text-muted); }
+    .blog-article-title { font-size: clamp(2rem, 4.8vw, 2.9rem); font-weight: 800; line-height: 1.15; background: linear-gradient(135deg, #F1F5F9, #38BDF8, #34D399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1.5rem; }
+    .blog-article-lead { font-size: 1.12rem; line-height: 1.8; color: var(--text-secondary); border-left: 3px solid #0EA5E9; padding-left: 1.25rem; margin-bottom: 2.5rem; }
+    .blog-article-body h2 { font-size: 1.6rem; font-weight: 700; color: #F1F5F9; margin-top: 2.75rem; margin-bottom: 1rem; }
+    .blog-article-body h2 .section-num { color: #38BDF8; font-size: 1rem; margin-right: 0.35rem; }
+    .blog-article-body h3 { font-size: 1.15rem; font-weight: 600; color: #7DD3FC; margin-top: 1.8rem; margin-bottom: 0.75rem; }
+    .blog-article-body p { font-size: 1rem; line-height: 1.85; color: var(--text-secondary); margin-bottom: 1.25rem; }
+    .blog-article-body ul, .blog-article-body ol { margin: 1rem 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.85; }
+    .blog-article-body li { margin-bottom: 0.5rem; }
+    .blog-article-body strong { color: #F1F5F9; font-weight: 600; }
+    .blog-article-body code { background: rgba(14,165,233,0.12); border: 1px solid rgba(14,165,233,0.28); border-radius: 4px; padding: 0.15em 0.45em; font-family: var(--font-mono); font-size: 0.88em; color: #BAE6FD; }
+    .blog-article-body pre { background: #05080E; border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 1.35rem; overflow-x: auto; margin: 1.25rem 0 1.75rem; }
+    .blog-article-body pre code { background: transparent; border: none; padding: 0; color: #CBD5E1; font-size: 0.865rem; line-height: 1.7; }
+    .callout-box { border-radius: 10px; padding: 1.25rem 1.5rem; margin: 1.75rem 0; border-left: 3px solid; display: flex; gap: 1rem; align-items: flex-start; }
+    .callout-box.info { background: rgba(6,182,212,0.06); border-color: #06B6D4; }
+    .callout-box.tip { background: rgba(245,158,11,0.06); border-color: #F59E0B; }
+    .callout-box.success { background: rgba(16,185,129,0.06); border-color: #10B981; }
+    .callout-icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 0.1rem; }
+    .callout-box p { margin: 0; font-size: 0.95rem; }
+    .arch-flow-diagram { background: #080D18; border: 1px solid rgba(14,165,233,0.28); border-radius: 12px; padding: 2rem; margin: 2rem 0; text-align: center; }
+    .arch-flow-diagram .flow-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: #38BDF8; font-weight: 700; margin-bottom: 1.5rem; }
+    .flow-nodes { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+    .flow-node { background: #0F172A; border: 1.5px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.6rem 1rem; font-size: 0.82rem; color: #94A3B8; }
+    .flow-node.highlight { border-color: #0EA5E9; color: #E0F2FE; background: rgba(14,165,233,0.12); font-weight: 600; }
+    .flow-node.accent { border-color: #10B981; color: #D1FAE5; background: rgba(16,185,129,0.1); font-weight: 600; }
+    .flow-arrow { color: #64748B; font-size: 1rem; }
+    .table-wrapper { overflow-x: auto; max-inline-size: 100%; margin: 1.5rem 0 2rem; border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; }
+    .table-wrapper:focus-visible { outline: 2px solid #38BDF8; outline-offset: 2px; }
+    .config-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; min-width: 560px; }
+    .config-table caption { text-align: left; font-size: 0.82rem; font-weight: 600; color: #94A3B8; padding: 0.75rem 1rem; background: rgba(15,23,42,0.8); border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .config-table th { background: rgba(14,165,233,0.09); color: #7DD3FC; font-weight: 600; padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid rgba(14,165,233,0.22); }
+    .config-table td { padding: 0.65rem 1rem; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: top; }
+    .config-table tbody th { font-weight: 600; color: #F1F5F9; padding: 0.65rem 1rem; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: top; }
+    .config-table tr:last-child td, .config-table tr:last-child th { border-bottom: none; }
+    .back-link-wrapper { margin-bottom: 2.5rem; }
+    .back-link { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--text-muted); text-decoration: none; transition: color 0.2s ease; }
+    .back-link:hover { color: #38BDF8; }
+    .article-cta { background: rgba(14,165,233,0.06); border: 1px solid rgba(14,165,233,0.25); border-radius: 12px; padding: 2rem; margin-top: 3rem; text-align: center; }
+    .article-cta h2 { margin-top: 0; font-size: 1.3rem; font-weight: 700; color: #7DD3FC; margin-bottom: 0.75rem; }
+    .article-cta p { color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="glow-bg-grid" aria-hidden="true"></div>
+  <div class="glow-blob glow-blob-1" aria-hidden="true"></div>
+  <div class="glow-blob glow-blob-2" aria-hidden="true"></div>
+
+  <!-- Header / Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="header-container">
+      <a href="../index.html" class="brand" aria-label="OpenCrawling Home">
+        <img src="../assets/logo-without-text-200px.png" alt="OpenCrawling Logo" class="brand-logo" width="40" height="40">
+        <span class="brand-text">OpenCrawling</span>
+      </a>
+      <nav class="main-nav" aria-label="Main Navigation">
+        <ul>
+          <li><a href="../index.html#features">Features</a></li>
+          <li><a href="../sdk.html">Java SDK</a></li>
+          <li><a href="../index.html#standard">Open Standard</a></li>
+          <li><a href="../index.html#getting-started">Quick Start</a></li>
+          <li><a href="../download.html">Download</a></li>
+          <li><a href="../mcp.html">MCP Server</a></li>
+          <li><a href="../observability.html">Observability</a></li>
+          <li><a href="../index.html#blog" class="active">Blog</a></li>
+          <li><a href="../comparison.html">Compare</a></li>
+          <li><a href="../deck/">Vision Deck</a></li>
+          <li><a href="../team.html">Team</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle theme">
+          <svg class="sun-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="moon-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <a href="https://gitlab.com/opencrawling-group/opencrawling" target="_blank" rel="noopener noreferrer" class="github-btn" id="github-link">
+          <svg class="github-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="18" height="18"><path d="M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 0 1-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 0 1 4.82 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.49h8.1l2.44-7.51A.42.42 0 0 1 18.6 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.51L23 13.45a.84.84 0 0 1-.35.94z"/></svg>
+          <span>Star</span>
+        </a>
+        <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="Toggle Navigation" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="blog-article-wrapper">
+    <div class="back-link-wrapper">
+      <a href="../index.html#blog" class="back-link">&larr; Back to all articles</a>
+    </div>
+
+    <article>
+      <header class="blog-hero">
+        <div class="blog-meta">
+          <span class="blog-category-badge">Hands-On Tutorial</span>
+          <span class="blog-meta-date">&#128197; December 4, 2026</span>
+          <span class="blog-meta-read">&#9201; 16 min read</span>
+        </div>
+        <h1 class="blog-article-title">Hands-On Tutorial: Alfresco Content Services &rarr; Milvus 2.5 Hybrid Search (BM25 + HNSW), Attu UI, Local Auth &amp; Zero-Trust MCP</h1>
+        <p class="blog-article-lead">
+          Pure dense vector search is great for conceptual similarity, but enterprise RAG fails when users search for exact error codes, compliance controls, or contract IDs&mdash;or when search leaks restricted documents. In this new self-contained tutorial, you will run <strong>Alfresco Content Services 26.1.0</strong> alongside <strong>Milvus 2.5.10</strong>, <strong>Attu UI</strong>, and <strong>OpenCrawling</strong> with <strong>Local Database Authentication (<code>mode: local</code>)</strong> enabled by default, proving native <strong>BM25 + HNSW hybrid search</strong>, <strong><code>RRFRanker</code> vs. <code>WeightedRanker</code></strong>, push-down <strong><code>ARRAY_CONTAINS_ANY</code> Zero-Trust ACLs</strong>, scalar indexes, and multi-chunk document reassembly end to end.
+        </p>
+      </header>
+
+      <div class="arch-flow-diagram">
+        <div class="flow-title">Tutorial End-to-End Architecture</div>
+        <div class="flow-nodes">
+          <div class="flow-node">Alfresco 26.1.0 + Share &amp; Workspace (:8081)</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node accent">OpenCrawling Local Auth &amp; Admin UI (:3000)</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">Kafka &bull; Tika 4 &bull; Ollama (1024-d)</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node highlight">Milvus 2.5.10 (HNSW + BM25) &amp; Attu (:8000)</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node accent">Authenticated MCP Server (:8080/mcp)</div>
+        </div>
+      </div>
+
+      <div class="blog-article-body">
+        <h2><span class="section-num">01.</span>Refactored Tutorial Workspace &amp; Prerequisites</h2>
+        <p>
+          To keep every hands-on lab self-contained as OpenCrawling grows, we refactored the repository's <a href="https://gitlab.com/opencrawling-group/opencrawling/-/tree/main/tutorials" target="_blank" rel="noopener"><code>tutorials/</code></a> directory into dedicated sibling folders:
+        </p>
+
+        <pre tabindex="0"><code>git clone https://gitlab.com/opencrawling-group/opencrawling.git
+cd opencrawling
+ls -1 tutorials/
+# alfresco-pgvector-mcp/             &lt;-- Tutorial 1: Alfresco + PGVector + MCP Inspector
+# alfresco-milvus-advanced-search/   &lt;-- Tutorial 2: Alfresco + Milvus 2.5 + Local Auth + Attu
+# README.md</code></pre>
+
+        <p>
+          Everything for this walkthrough lives under <a href="https://gitlab.com/opencrawling-group/opencrawling/-/tree/main/tutorials/alfresco-milvus-advanced-search" target="_blank" rel="noopener"><code>tutorials/alfresco-milvus-advanced-search/</code></a>. You will need:
+        </p>
+        <ul>
+          <li><strong>Docker Engine 24+ &amp; Compose v2</strong> with at least <strong>10&ndash;12 GB RAM</strong> allocated (runs Alfresco, Milvus 2.5 + etcd + MinIO + Attu, Kafka, Ollama, PostgreSQL, and OpenCrawling concurrently).</li>
+          <li><strong><code>curl</code></strong> and <strong><code>jq</code></strong> CLI utilities (zero extra Python dependencies required for the Milvus REST v2 demos).</li>
+          <li>Optional: <strong>Node.js 18+</strong> (<code>npx @modelcontextprotocol/inspector</code>) to explore MCP tools interactively in your browser.</li>
+        </ul>
+
+        <h2><span class="section-num">02.</span>Boot Alfresco 26.1.0, Milvus 2.5.10, Attu &amp; OpenCrawling (<code>mode: local</code>)</h2>
+        <p>
+          Start the complete stack with one script. It launches all services and polls every readiness probe before printing credentials and URLs:
+        </p>
+
+        <pre tabindex="0"><code>./tutorials/alfresco-milvus-advanced-search/scripts/start-env.sh
+# Optional: pass BUILD_IMAGES=true to build OpenCrawling images from your local checkout</code></pre>
+
+        <div class="table-wrapper" tabindex="0">
+          <table class="config-table">
+            <caption>Services exposed by the Alfresco + Milvus 2.5 tutorial stack</caption>
+            <thead>
+              <tr>
+                <th scope="col">Service</th>
+                <th scope="col">Local URL</th>
+                <th scope="col">Credentials / Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">OpenCrawling Admin UI</th>
+                <td><code>http://localhost:3000</code></td>
+                <td><code>admin</code> / <code>TutorialPassword123!</code> (Local Database Auth)</td>
+              </tr>
+              <tr>
+                <th scope="row">Milvus Attu Visual UI</th>
+                <td><code>http://localhost:8000</code></td>
+                <td>Pre-connected to <code>milvus-standalone:19530</code> (<code>root:Milvus</code>)</td>
+              </tr>
+              <tr>
+                <th scope="row">Milvus gRPC &amp; REST v2</th>
+                <td><code>http://localhost:19530</code></td>
+                <td>Token <code>root:Milvus</code>; healthz on <code>:9091/healthz</code></td>
+              </tr>
+              <tr>
+                <th scope="row">Alfresco Share &amp; Workspace</th>
+                <td><code>http://localhost:8081/share/</code> &amp; <code>/workspace/</code></td>
+                <td><code>admin</code> / <code>admin</code> (users: <code>alice</code>, <code>bob</code>, <code>charlie</code> / <code>Password123!</code>)</td>
+              </tr>
+              <tr>
+                <th scope="row">OpenCrawling Platform API &amp; MCP</th>
+                <td><code>http://localhost:8080/swagger-ui.html</code> &amp; <code>/mcp</code></td>
+                <td>Protected by <code>mode: local</code> Bearer JWTs</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout-box info">
+          <span class="callout-icon">&#128274;</span>
+          <p>
+            <strong>Secure by Default (<code>mode: local</code>):</strong> Unlike our earlier asserted-identity PGVector lab, this entire stack runs with <code>OPENCRAWLING_SECURITY_IDENTITY_MODE=local</code>, <code>PROTECT_API=true</code>, and <code>MANAGEMENT_ENABLED=true</code>. Unauthenticated requests to <code>/api/v1/**</code> or <code>/mcp</code> immediately receive <code>HTTP 401 Unauthorized</code>, and MCP tools resolve caller identities directly from the signed HS256 JWT.
+          </p>
+        </div>
+
+        <h2><span class="section-num">03.</span>Provision Alfresco Users, Groups, 5 Documents &amp; Explicit <code>DENY</code> ACLs</h2>
+        <p>
+          Next, seed Alfresco Content Services with three users (<code>alice</code>, <code>bob</code>, <code>charlie</code>), two groups (<code>GROUP_engineering</code>, <code>GROUP_finance</code>), and five curated documents under <code>/opencrawling-milvus-tutorial</code>:
+        </p>
+
+        <pre tabindex="0"><code>./tutorials/alfresco-milvus-advanced-search/scripts/provision-alfresco-data.sh</code></pre>
+
+        <div class="table-wrapper" tabindex="0">
+          <table class="config-table">
+            <caption>Curated Alfresco corpus designed for Milvus 2.5 hybrid search &amp; Zero-Trust ACL testing</caption>
+            <thead>
+              <tr>
+                <th scope="col">Document Path</th>
+                <th scope="col">Alfresco ACL Policy</th>
+                <th scope="col">Milvus Search Capability Demonstrated</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>public/company-handbook.txt</code></th>
+                <td><code>GROUP_EVERYONE</code> (<code>ALLOWED</code>)</td>
+                <td>Public baseline visible to every authenticated persona (<code>INC-GUIDE-001</code>)</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>finance/q4-financial-forecast.txt</code></th>
+                <td><code>GROUP_finance</code>, <code>charlie</code>, <code>alice</code> (inheritance off)</td>
+                <td>Exact cost center &amp; compliance lookup (<code>CC-FIN-2026-Q4</code>, <code>SOX-404-CTRL-19</code>) for <code>WeightedRanker</code></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>engineering/zero-trust-architecture.txt</code></th>
+                <td><code>GROUP_engineering</code>, <code>alice</code> (<code>ALLOWED</code>), <strong><code>bob</code> (<code>DENIED</code>)</strong></td>
+                <td>Exact diagnostic code recall (<code>ERR-OC-4092</code>, <code>ISO-27001-A.8.24</code>) + push-down explicit <code>DENY</code> override</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>engineering/milvus-hybrid-search-runbook.txt</code></th>
+                <td><code>GROUP_engineering</code>, <code>alice</code>, <code>bob</code> (<code>ALLOWED</code>)</td>
+                <td><strong>Multi-chunk document</strong> testing <code>getDocumentContent</code> ordered reassembly &amp; <code>chunk_index == 0</code> deduplication (<code>MV-IDX-7710</code>, <code>MV-RRF-3021</code>, <code>MV-ACL-8840</code>)</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>executive/board-resolution-2026.txt</code></th>
+                <td><strong><code>alice</code> only</strong> (inheritance off)</td>
+                <td>Top-secret M&amp;A codename (<code>PROJECT-HYPERION-2026</code>, <code>RES-2026-09B</code>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2><span class="section-num">04.</span>Local Users, Milvus 2.5 Hybrid Connector &amp; Pipeline Execution</h2>
+        <p>
+          Run <code>configure-opencrawling.sh</code> to authenticate as the bootstrapped local admin (<code>POST /api/auth/login</code>), create matching local OpenCrawling users (<code>alice</code> as <code>OPERATOR</code>, plus <code>bob</code>, <code>charlie</code>, and <code>guest</code> as <code>VIEWER</code> via <code>POST /api/v1/users</code>), register both connectors, and run <code>Alfresco_Milvus_Hybrid_Job</code>:
+        </p>
+
+        <pre tabindex="0"><code>./tutorials/alfresco-milvus-advanced-search/scripts/configure-opencrawling.sh</code></pre>
+
+        <h3>How OpenCrawling Configures Milvus 2.5 Under the Hood</h3>
+        <p>
+          Look at <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/tutorials/alfresco-milvus-advanced-search/config/milvus-output-connector.json" target="_blank" rel="noopener"><code>config/milvus-output-connector.json</code></a> and the matching environment variables on <code>oc-writer-consumer</code> and <code>oc-mcp-server</code>:
+        </p>
+
+        <pre tabindex="0"><code>{
+  "name": "Milvus_Hybrid_Output",
+  "type": "output",
+  "className": "org.opencrawling.milvus.MilvusOutputConnector",
+  "configuration": {
+    "milvusUri": "http://milvus-standalone:19530",
+    "milvusCollection": "enterprise_kb",
+    "milvusDimensions": "1024",
+    "milvusMetricType": "COSINE",
+    "milvusIndexType": "HNSW",
+    "milvusHnswM": "16",
+    "milvusHnswEfConstruction": "64",
+    "milvusConsistencyLevel": "STRONG",
+    "milvusEnableBm25": "true",
+    "milvusSparseVectorField": "sparse_embeddings",
+    "milvusScalarIndexes": "uri,documentId,lastModified"
+  }
+}</code></pre>
+
+        <p>
+          When <code>MilvusStoreConfig.initializeCollection()</code> creates <code>enterprise_kb</code>, it automatically provisions:
+        </p>
+        <ul>
+          <li><strong>Dense semantic field:</strong> <code>embeddings</code> (<code>FloatVector[1024]</code>) indexed with <code>HNSW</code> (<code>M=16</code>, <code>efConstruction=64</code>, metric <code>COSINE</code>).</li>
+          <li><strong>Native Milvus 2.5 BM25 sparse field:</strong> <code>text</code> (<code>enableAnalyzer=true</code>) wired through the built-in <code>oc_text_bm25</code> function (<code>FunctionType.BM25</code>) into <code>sparse_embeddings</code> (<code>SparseFloatVector</code>) with <code>SPARSE_INVERTED_INDEX</code> (metric <code>BM25</code>).</li>
+          <li><strong>Zero-Trust ACL arrays:</strong> <code>security_allowed_read</code> and <code>security_denied_read</code> (<code>Array&lt;VarChar&gt;</code>, up to 4,096 principals each) plus <code>security_inheritance</code>.</li>
+          <li><strong>Chunk-order &amp; scalar-indexed metadata:</strong> <code>documentId</code>, <code>chunk_index</code>, <code>total_chunks</code>, <code>uri</code>, <code>lastModified</code>, and <code>enableDynamicField=true</code> for arbitrary connector metadata.</li>
+        </ul>
+
+        <h2><span class="section-num">05.</span>Milvus 2.5 Advanced Search in Action (CLI &amp; Attu UI)</h2>
+        <p>
+          Once ingestion completes, run the 7-part live Milvus REST v2 demonstration script:
+        </p>
+
+        <pre tabindex="0"><code>./tutorials/alfresco-milvus-advanced-search/scripts/run-advanced-milvus-queries.sh</code></pre>
+
+        <p>
+          Here is what each step proves against your live <code>enterprise_kb</code> collection:
+        </p>
+
+        <ol>
+          <li><strong>Schema, BM25 Function &amp; Index Audit:</strong> Calls <code>POST /v2/vectordb/collections/describe</code> to confirm <code>consistencyLevel: "Strong"</code>, <code>enableDynamicField: true</code>, <code>oc_text_bm25</code>, <code>oc_bm25_sparse_idx</code>, HNSW <code>embeddings</code>, and scalar indexes (<code>oc_uri_idx</code>, <code>oc_documentId_idx</code>, <code>oc_lastModified_idx</code>, <code>oc_chunk_index_idx</code>, <code>oc_security_allowed_read_idx</code>, <code>oc_security_denied_read_idx</code>).</li>
+          <li><strong>Dense-Only HNSW (<code>COSINE</code>):</strong> Embeds a conceptual question via Ollama <code>mxbai-embed-large</code> and retrieves semantically closest chunks.</li>
+          <li><strong>Pure Milvus 2.5 Native BM25 Full-Text Search:</strong> Sends raw text (<code>ERR-OC-4092 ISO-27001-A.8.24</code>) directly to <code>annsField: "sparse_embeddings"</code>&mdash;Milvus tokenizes and scores it server-side with zero client-side sparse encoder.</li>
+          <li><strong>Hybrid Search with <code>RRFRanker(k=60)</code>:</strong> Runs parallel dense + BM25 branches for <code>MV-RRF-3021 how Reciprocal Rank Fusion scores compare to cosine similarity</code> and ranks both chunks of <code>milvus-hybrid-search-runbook.txt</code> #1 and #2:</li>
+        </ol>
+
+        <pre tabindex="0"><code>4. Hybrid Search (Dense HNSW + BM25) with RRFRanker (k=60)
+Query: MV-RRF-3021 how Reciprocal Rank Fusion scores compare to cosine similarity
+  score=0.032522  chunk=0/2  uri=..._milvus-hybrid-search-runbook.txt  acl=bob,alice,GROUP_engineering
+  score=0.032266  chunk=1/2  uri=..._milvus-hybrid-search-runbook.txt  acl=bob,alice,GROUP_engineering
+  score=0.031754  chunk=0/1  uri=..._zero-trust-architecture.txt       acl=alice,GROUP_engineering</code></pre>
+
+        <div class="callout-box tip">
+          <span class="callout-icon">&#128161;</span>
+          <p>
+            <strong>Why <code>minScore</code> Behaves Differently in Hybrid Mode:</strong> Notice those RRF scores (<code>~0.0325</code>, computed as <code>&Sigma; 1/(60 + rank)</code>). Because RRF scores are not <code>0.0&ndash;1.0</code> cosine similarities, <code>MilvusMcpSearchBackend</code> automatically bypasses <code>minScore</code> thresholding when hybrid search is active so valid results are never accidentally filtered out.
+          </p>
+        </div>
+
+        <ol start="5">
+          <li><strong>Hybrid Search with <code>WeightedRanker([0.25, 0.75])</code>:</strong> Boosts lexical weight to 75% for compliance/cost-center lookup (<code>SOX-404-CTRL-19 CC-FIN-2026-Q4 infrastructure budget</code>), pushing <code>q4-financial-forecast.txt</code> to #1 with <code>score=0.942788</code>.</li>
+          <li><strong>Zero-Trust Push-Down ACL Filter (<code>alice</code> vs. <code>bob</code>):</strong> Attaches the exact boolean expression OpenCrawling injects into <em>both</em> dense and BM25 branches:
+            <pre tabindex="0"><code>(ARRAY_CONTAINS_ANY(security_allowed_read, ["public", "bob", "user:bob", "GROUP_engineering", ...])
+  or acl in ["public", "bob"])
+and not ARRAY_CONTAINS_ANY(security_denied_read, ["public", "bob", "user:bob", "GROUP_engineering", ...])</code></pre>
+            Even though <code>bob</code> belongs to <code>GROUP_engineering</code>, <code>zero-trust-architecture.txt</code> is completely eliminated inside Milvus before fusion runs, while <code>alice</code> retrieves it at #1 (<code>score=0.032786</code>).
+          </li>
+          <li><strong>Scalar-Indexed Deduplicated Source View (<code>chunk_index == 0</code>):</strong> Queries <code>chunk_index == 0</code> to list all 5 distinct documents along with their <code>total_chunks</code> and raw ACL arrays.</li>
+        </ol>
+
+        <p>
+          You can also open <strong>Attu UI (<code>http://localhost:8000</code>)</strong> &rarr; <strong>Collections</strong> &rarr; <strong><code>enterprise_kb</code></strong> to inspect every field, index, and entity visually and experiment with your own Milvus filter expressions.
+        </p>
+
+        <h2><span class="section-num">06.</span>Authenticated MCP Inspector, Multi-Chunk Reassembly &amp; DuckDB Reports</h2>
+        <p>
+          Because the stack runs in <code>mode: local</code>, obtain a real signed JWT for any persona (<code>alice</code>, <code>bob</code>, <code>charlie</code>, or <code>guest</code>):
+        </p>
+
+        <pre tabindex="0"><code>TOKEN=$(curl -sf -X POST http://localhost:8080/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"alice","password":"TutorialPassword123!"}' | jq -r '.accessToken')</code></pre>
+
+        <p>
+          Launch MCP Inspector and paste <code>Authorization: Bearer &lt;TOKEN&gt;</code> under <strong>Custom Headers</strong>:
+        </p>
+
+        <pre tabindex="0"><code>npx @modelcontextprotocol/inspector \
+  --config tutorials/alfresco-milvus-advanced-search/mcp/mcp-inspector-config.json \
+  --server opencrawling-milvus</code></pre>
+
+        <p>
+          Using the 6 scenarios in <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/tutorials/alfresco-milvus-advanced-search/mcp/sample-queries.json" target="_blank" rel="noopener"><code>mcp/sample-queries.json</code></a>, verify that:
+        </p>
+        <ul>
+          <li><strong><code>secureVectorSearch</code></strong> as <code>alice</code> finds <code>zero-trust-architecture.txt</code> via <code>ERR-OC-4092</code> and <code>board-resolution-2026.txt</code> via <code>PROJECT-HYPERION-2026</code>, while <code>bob</code> is blocked from <code>zero-trust-architecture.txt</code> and <code>guest</code> sees only public content.</li>
+          <li><strong><code>listAccessibleSources</code></strong> uses the <code>chunk_index == 0</code> filter so <code>milvus-hybrid-search-runbook.txt</code> appears once instead of once per chunk.</li>
+          <li><strong><code>getDocumentContent</code></strong> as <code>bob</code> fetches all chunks of <code>milvus-hybrid-search-runbook.txt</code>, reassembles them in exact <code>chunk_index</code> order (<code>SECTION 1</code> through <code>SECTION 4</code>), and returns <code>complete: true</code>.</li>
+          <li><strong>Admin UI (<code>http://localhost:3000</code>) &rarr; Reports &amp; Audit</strong> lets you query the Parquet audit ledger directly with embedded <strong>DuckDB SQL</strong>, while <strong>Users &amp; Access</strong> lets you manage local accounts, roles, and password resets.</li>
+        </ul>
+
+        <h2><span class="section-num">07.</span>Run the 15-Check E2E Verification Suite &amp; Tear Down</h2>
+        <p>
+          Verify every layer automatically&mdash;local auth <code>401</code> enforcement, JWT logins, Milvus 2.5 BM25 schema, DuckDB Parquet analytics, and authenticated MCP hybrid/ACL/reassembly assertions across all four personas:
+        </p>
+
+        <pre tabindex="0"><code># Run all 15 automated end-to-end checks
+./tutorials/alfresco-milvus-advanced-search/scripts/verify-tutorial.sh
+
+# Stop containers (pass --clean to remove tutorial volumes while keeping Ollama's model cache)
+./tutorials/alfresco-milvus-advanced-search/scripts/stop-env.sh --clean</code></pre>
+
+        <div class="callout-box success">
+          <span class="callout-icon">&#9989;</span>
+          <p>
+            <strong>Key Takeaway:</strong> Combining <strong>Milvus 2.5's native BM25 + HNSW hybrid search</strong> with <strong>OpenCrawling's push-down <code>ARRAY_CONTAINS_ANY</code> ACLs</strong> and <strong>built-in local JWT authentication</strong> gives enterprise AI agents both high-precision exact-code recall and Zero-Trust document governance&mdash;with zero external identity provider required to get started.
+          </p>
+        </div>
+
+        <div class="article-cta">
+          <h2>Run the Alfresco + Milvus 2.5 Tutorial Locally</h2>
+          <p>Clone the repository to explore both self-contained tutorials (<code>alfresco-pgvector-mcp</code> and <code>alfresco-milvus-advanced-search</code>), inspect the Milvus connector docs, or dive into the Security &amp; Identity Management guide.</p>
+          <div class="cta-buttons">
+            <a href="https://gitlab.com/opencrawling-group/opencrawling/-/tree/main/tutorials/alfresco-milvus-advanced-search" target="_blank" rel="noopener" class="btn btn-primary">Browse Milvus Tutorial on GitLab &rarr;</a>
+            <a href="https://gitlab.com/opencrawling-group/opencrawling/-/wikis/Security-and-Identity-Management" target="_blank" rel="noopener" class="btn btn-secondary">Security &amp; Local Auth Wiki</a>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <img src="../assets/logo-without-text-200px.png" alt="OpenCrawling Logo" class="footer-logo" width="32" height="32">
+        <span class="brand-text">OpenCrawling</span>
+      </div>
+      <div class="footer-info">
+        <p>Distributed under the <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.</p>
+        <p>OpenCrawling&reg; is a registered trademark of the OpenCrawling Organization. View our <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/TRADEMARK.md" target="_blank" rel="noopener noreferrer">Trademark Policy</a>.</p>
+        <p>&copy; 2026 OpenCrawling Organization. Built with passion for open-source enterprise AI. Contact: <a href="mailto:info@opencrawling.org">info@opencrawling.org</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../js/main.js"></script>
+</body>
+</html>
