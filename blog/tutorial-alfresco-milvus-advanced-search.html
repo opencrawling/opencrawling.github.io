@@ -414,7 +414,7 @@ and not ARRAY_CONTAINS_ANY(security_denied_read, ["public", "bob", "user:bob", "
   --server opencrawling-milvus</code></pre>
 
         <p>
-          Using the 6 scenarios in <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/tutorials/alfresco-milvus-advanced-search/mcp/sample-queries.json" target="_blank" rel="noopener"><code>mcp/sample-queries.json</code></a>, verify that:
+          Using the 7 scenarios in <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/tutorials/alfresco-milvus-advanced-search/mcp/sample-queries.json" target="_blank" rel="noopener"><code>mcp/sample-queries.json</code></a>, verify that:
         </p>
         <ul>
           <li><strong><code>secureVectorSearch</code></strong> as <code>alice</code> finds <code>zero-trust-architecture.txt</code> via <code>ERR-OC-4092</code> and <code>board-resolution-2026.txt</code> via <code>PROJECT-HYPERION-2026</code>, while <code>bob</code> is blocked from <code>zero-trust-architecture.txt</code> and <code>guest</code> sees only public content.</li>
@@ -423,12 +423,45 @@ and not ARRAY_CONTAINS_ANY(security_denied_read, ["public", "bob", "user:bob", "
           <li><strong>Admin UI (<code>http://localhost:3000</code>) &rarr; Reports &amp; Audit</strong> lets you query the Parquet audit ledger directly with embedded <strong>DuckDB SQL</strong>, while <strong>Users &amp; Access</strong> lets you manage local accounts, roles, and password resets.</li>
         </ul>
 
-        <h2><span class="section-num">07.</span>Run the 15-Check E2E Verification Suite &amp; Tear Down</h2>
+        <h2><span class="section-num">07.</span>Live ACL Revocation in Alfresco, Re-Sync &amp; Multi-Chunk Verification</h2>
         <p>
-          Verify every layer automatically&mdash;local auth <code>401</code> enforcement, JWT logins, Milvus 2.5 BM25 schema, DuckDB Parquet analytics, and authenticated MCP hybrid/ACL/reassembly assertions across all four personas:
+          Static permissions at initial ingestion are only half of Zero-Trust governance: in real enterprises, permissions change after documents are already indexed and split across multiple chunks. Use <code>revoke-acl-and-verify.sh</code> to prove that revoking <code>bob</code>'s access in Alfresco propagates across <strong>every chunk</strong> of the multi-chunk <code>engineering/milvus-hybrid-search-runbook.txt</code> in Milvus 2.5 and MCP:
         </p>
 
-        <pre tabindex="0"><code># Run all 15 automated end-to-end checks
+        <pre tabindex="0"><code># Revoke bob in Alfresco, re-sync Alfresco_Milvus_Hybrid_Job, and verify every chunk in Milvus &amp; MCP
+./tutorials/alfresco-milvus-advanced-search/scripts/revoke-acl-and-verify.sh</code></pre>
+
+        <ol>
+          <li><strong>Revoke ACL in Alfresco:</strong> Calls <code>PUT /alfresco/api/-default-/public/alfresco/versions/1/nodes/{nodeId}</code> on <code>engineering/milvus-hybrid-search-runbook.txt</code> (using the node ID saved in <code>data/.provisioned-nodes.json</code>) to set <code>bob</code> as <strong><code>DENIED</code></strong> while keeping <code>GROUP_engineering</code> and <code>alice</code> as <code>ALLOWED</code>.</li>
+          <li><strong>Trigger Re-Sync:</strong> Re-runs <code>Alfresco_Milvus_Hybrid_Job</code> via OpenCrawling's Platform API (<code>POST /api/v1/jobs/{jobId}:start</code>). <code>AlfrescoRepositoryConnector</code> detects the changed <code>aclFingerprint</code> without needing a content edit, and <code>MilvusOutputConnector</code> upserts every chunk in place with <code>STRONG</code> read-after-write consistency.</li>
+          <li><strong>Verify Revocation Across Every Chunk:</strong> Confirms every chunk of <code>milvus-hybrid-search-runbook.txt</code> in Milvus carries <code>bob</code> in <code>security_denied_read</code>, re-runs the Milvus REST v2 <code>hybrid_search</code> and MCP (<code>secureVectorSearch</code>, <code>getDocumentContent</code>, <code>listAccessibleSources</code>) queries as <strong><code>bob</code></strong> (<strong>0 results / blocked</strong> across every chunk), and confirms <strong><code>alice</code></strong> still retrieves the full reassembled document (<code>SECTION 1</code> through <code>SECTION 4</code>).</li>
+        </ol>
+
+        <pre tabindex="0"><code># Or run the Alfresco revocation and OpenCrawling re-sync manually via curl:
+NODE_ID=$(jq -r '.documents.milvusRunbook' tutorials/alfresco-milvus-advanced-search/data/.provisioned-nodes.json)
+curl -sf -u admin:admin -X PUT \
+  "http://localhost:8081/alfresco/api/-default-/public/alfresco/versions/1/nodes/${NODE_ID}" \
+  -H 'Content-Type: application/json' \
+  -d '{"permissions":{"isInheritanceEnabled":false,"locallySet":[{"authorityId":"GROUP_engineering","name":"Consumer","accessStatus":"ALLOWED"},{"authorityId":"alice","name":"Consumer","accessStatus":"ALLOWED"},{"authorityId":"bob","name":"Consumer","accessStatus":"DENIED"}]}}'
+
+# Re-run Alfresco_Milvus_Hybrid_Job via OpenCrawling Platform API
+ADMIN_TOKEN=$(curl -sf -X POST http://localhost:8080/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"admin","password":"TutorialPassword123!"}' | jq -r '.accessToken')
+JOB_ID=$(curl -sf -H "Authorization: Bearer ${ADMIN_TOKEN}" http://localhost:8080/api/v1/jobs \
+  | jq -r '.items[] | select(.name == "Alfresco_Milvus_Hybrid_Job") | .id')
+curl -sf -X POST -H "Authorization: Bearer ${ADMIN_TOKEN}" \
+  "http://localhost:8080/api/v1/jobs/${JOB_ID}:start"
+
+# Restore bob's original access and re-sync afterward:
+./tutorials/alfresco-milvus-advanced-search/scripts/revoke-acl-and-verify.sh --restore</code></pre>
+
+        <h2><span class="section-num">08.</span>Run the 17-Check E2E Verification Suite &amp; Tear Down</h2>
+        <p>
+          Verify every layer automatically&mdash;local auth <code>401</code> enforcement, JWT logins, Milvus 2.5 BM25 schema, DuckDB Parquet analytics, authenticated MCP hybrid/ACL/reassembly assertions across all four personas, and live ACL revocation + restore:
+        </p>
+
+        <pre tabindex="0"><code># Run all 17 automated end-to-end checks
 ./tutorials/alfresco-milvus-advanced-search/scripts/verify-tutorial.sh
 
 # Stop containers (pass --clean to remove tutorial volumes while keeping Ollama's model cache)
