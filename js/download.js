@@ -414,7 +414,7 @@ function renderChannelBody(channelKey, release, stableFallback) {
       gaGrid.className = 'install-grid';
       gaGrid.appendChild(
         buildCodeCard(
-          'Docker Hub (Stable 1.0.4)',
+          'Docker Hub (Stable 1.0.5)',
           'Pull the stable production images from Docker Hub or use docker-compose-decoupled-dockerhub.yml from GitLab.',
           'curl -fsSL -O https://gitlab.com/opencrawling-group/opencrawling/-/raw/main/docker-compose-decoupled-dockerhub.yml\ndocker compose -f docker-compose-decoupled-dockerhub.yml up -d',
           'Copy Docker Hub GA Compose commands',
@@ -425,7 +425,7 @@ function renderChannelBody(channelKey, release, stableFallback) {
         buildCodeCard(
           'Maven Central (Java Client SDK)',
           'Add the stable Java Client SDK directly from Maven Central.',
-          '<dependency>\n  <groupId>org.opencrawling</groupId>\n  <artifactId>oc-java-client-sdk</artifactId>\n  <version>1.0.4</version>\n</dependency>',
+          '<dependency>\n  <groupId>org.opencrawling</groupId>\n  <artifactId>oc-java-client-sdk</artifactId>\n  <version>1.0.5</version>\n</dependency>',
           'Copy Maven Central SDK dependency XML',
           'h4'
         )

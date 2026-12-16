@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenCrawling 1.0.5 Released: Scenarios, Platform API v1 and Migration at Scale</title>
+  <meta name="description" content="Announcing OpenCrawling 1.0.5: a scenario engine with four ready-to-run scenarios (migration, PII discovery, content inventory, knowledge ingestion), Platform API v1 with 116 operations in Java, Python and TypeScript SDKs, 15 new connectors including FileNet, Documentum, Google Drive, Confluence, Zammad and Hyland OnBase, Amazon S3 Tables, OAuth2/OIDC identity and OpenFGA authorization, a native scheduler and capability providers.">
+  <meta name="keywords" content="opencrawling 1.0.5, release, scenario engine, platform api v1, repository migration, pii discovery, content inventory, knowledge ingestion, python sdk, typescript sdk, java sdk, filenet, documentum, google drive, confluence, zammad, hyland onbase, amazon s3 tables, apache iceberg, elasticsearch, openfga, oauth2, oidc, native scheduler, capability providers, maven archetypes">
+  <meta name="author" content="OpenCrawling Core Team">
+  <link rel="canonical" href="https://opencrawling.org/blog/announcing-opencrawling-1-0-5-scenarios-platform-api-and-migration-at-scale.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://opencrawling.org/blog/announcing-opencrawling-1-0-5-scenarios-platform-api-and-migration-at-scale.html">
+  <meta property="og:title" content="OpenCrawling 1.0.5 Released: Scenarios, Platform API v1 and Migration at Scale">
+  <meta property="og:description" content="Announcing OpenCrawling 1.0.5: a scenario engine with four ready-to-run scenarios (migration, PII discovery, content inventory, knowledge ingestion), Platform API v1 with 116 operations in Java, Python and TypeScript SDKs, 15 new connectors including FileNet, Documentum, Google Drive, Confluence, Zammad and Hyland OnBase, Amazon S3 Tables, OAuth2/OIDC identity and OpenFGA authorization, a native scheduler and capability providers.">
+  <meta property="og:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://opencrawling.org/blog/announcing-opencrawling-1-0-5-scenarios-platform-api-and-migration-at-scale.html">
+  <meta property="twitter:title" content="OpenCrawling 1.0.5 Released: Scenarios, Platform API v1 and Migration at Scale">
+  <meta property="twitter:description" content="Announcing OpenCrawling 1.0.5: a scenario engine with four ready-to-run scenarios (migration, PII discovery, content inventory, knowledge ingestion), Platform API v1 with 116 operations in Java, Python and TypeScript SDKs, 15 new connectors including FileNet, Documentum, Google Drive, Confluence, Zammad and Hyland OnBase, Amazon S3 Tables, OAuth2/OIDC identity and OpenFGA authorization, a native scheduler and capability providers.">
+  <meta property="twitter:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310B981' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/%3E%3C/svg%3E">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "OpenCrawling 1.0.5 Released: Scenarios, Platform API v1 and Migration at Scale",
+    "description": "Announcing OpenCrawling 1.0.5: a scenario engine with four ready-to-run scenarios (migration, PII discovery, content inventory, knowledge ingestion), Platform API v1 with 116 operations in Java, Python and TypeScript SDKs, 15 new connectors including FileNet, Documentum, Google Drive, Confluence, Zammad and Hyland OnBase, Amazon S3 Tables, OAuth2/OIDC identity and OpenFGA authorization, a native scheduler and capability providers.",
+    "datePublished": "2026-12-16",
+    "author": { "@type": "Organization", "name": "OpenCrawling Core Team" },
+    "publisher": { "@type": "Organization", "name": "OpenCrawling", "logo": { "@type": "ImageObject", "url": "https://opencrawling.org/assets/logo-without-text-200px.png" } },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://opencrawling.org/blog/announcing-opencrawling-1-0-5-scenarios-platform-api-and-migration-at-scale.html" }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .blog-article-wrapper { max-width: 840px; margin: 0 auto; padding: 6rem 2rem 4rem; }
+    .blog-hero { margin-bottom: 3rem; }
+    .blog-meta { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .blog-category-badge { font-size: 0.75rem; font-weight: 700; padding: 0.35rem 0.95rem; border-radius: 99px; background: linear-gradient(135deg, #10B981, #6366F1); color: #FFFFFF; letter-spacing: 0.05em; text-transform: uppercase; box-shadow: 0 0 15px rgba(16, 185, 129, 0.35); }
+    .blog-meta-date, .blog-meta-read { font-size: 0.85rem; color: var(--text-muted); }
+    .blog-article-title { font-size: clamp(2.1rem, 5vw, 3.1rem); font-weight: 800; line-height: 1.15; background: linear-gradient(135deg, #F8FAFC, #34D399, #818CF8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1.5rem; }
+    .blog-article-lead { font-size: 1.18rem; line-height: 1.85; color: var(--text-secondary); border-left: 3px solid #10B981; padding-left: 1.25rem; margin-bottom: 2.5rem; }
+    .blog-divider { border: none; border-top: 1px solid rgba(255,255,255,0.07); margin: 2.5rem 0; }
+    .blog-article-body h2 { font-size: 1.65rem; font-weight: 700; color: #F1F5F9; margin-top: 2.75rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.75rem; }
+    .blog-article-body h2 .section-num { color: #34D399; font-size: 1.05rem; font-family: var(--font-mono); }
+    .blog-article-body h3 { font-size: 1.2rem; font-weight: 600; color: #818CF8; margin-top: 2rem; margin-bottom: 0.85rem; }
+    .blog-article-body p { font-size: 1.02rem; line-height: 1.85; color: var(--text-secondary); margin-bottom: 1.25rem; }
+    .blog-article-body ul, .blog-article-body ol { margin: 1rem 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.85; }
+    .blog-article-body li { margin-bottom: 0.5rem; }
+    .blog-article-body strong { color: #F1F5F9; font-weight: 600; }
+    .blog-article-body code { background: rgba(99,102,241,0.12); border: 1px solid rgba(129,140,248,0.3); border-radius: 4px; padding: 0.15em 0.45em; font-family: var(--font-mono); font-size: 0.88em; color: #A5B4FC; }
+    .blog-article-body pre { background: #05080E; border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 1.5rem; overflow-x: auto; margin: 1.5rem 0 2rem; position: relative; }
+    .blog-article-body pre code { background: transparent; border: none; padding: 0; color: #94A3B8; font-size: 0.875rem; line-height: 1.7; }
+    .callout-box { border-radius: 10px; padding: 1.25rem 1.5rem; margin: 1.75rem 0; border-left: 3px solid; display: flex; gap: 1rem; align-items: flex-start; }
+    .callout-box.info { background: rgba(99,102,241,0.06); border-color: #6366F1; }
+    .callout-box.tip { background: rgba(245,158,11,0.05); border-color: #F59E0B; }
+    .callout-box.warning { background: rgba(239,68,68,0.05); border-color: #EF4444; }
+    .callout-box.success { background: rgba(16,185,129,0.08); border-color: #10B981; }
+    .callout-icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 0.1rem; }
+    .callout-box p { margin: 0; font-size: 0.95rem; }
+    .arch-flow-diagram { background: #080D18; border: 1px solid rgba(16,185,129,0.25); border-radius: 12px; padding: 2rem; margin: 2rem 0; text-align: center; }
+    .arch-flow-diagram .flow-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: #34D399; font-weight: 700; margin-bottom: 1.5rem; }
+    .flow-nodes { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+    .flow-node { background: #0F172A; border: 1.5px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.65rem 1rem; font-size: 0.82rem; color: #94A3B8; white-space: nowrap; }
+    .flow-node.highlight { border-color: #10B981; color: #6EE7B7; background: rgba(16,185,129,0.12); font-weight: 600; }
+    .flow-node.accent { border-color: #6366F1; color: #C7D2FE; background: rgba(99,102,241,0.12); font-weight: 600; }
+    .flow-node.cyan { border-color: #06B6D4; color: #67E8F9; background: rgba(6,182,212,0.12); font-weight: 600; }
+    .flow-arrow { color: #475569; font-size: 1rem; }
+    .back-link-wrapper { margin-bottom: 2.5rem; }
+    .back-link { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--text-muted); text-decoration: none; transition: color 0.2s ease; }
+    .back-link:hover { color: #34D399; }
+    .article-cta { background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(99,102,241,0.08)); border: 1px solid rgba(16,185,129,0.3); border-radius: 12px; padding: 2.25rem; margin-top: 3.5rem; text-align: center; }
+    .article-cta h3 { font-size: 1.35rem; font-weight: 700; color: #F1F5F9; margin-bottom: 0.75rem; }
+    .article-cta p { color: var(--text-secondary); margin-bottom: 1.75rem; font-size: 1rem; }
+    .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .config-table { width: 100%; border-collapse: collapse; margin: 1.5rem 0 2rem; font-size: 0.88rem; }
+    .config-table th { background: rgba(99,102,241,0.12); color: #C7D2FE; font-weight: 600; padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid rgba(99,102,241,0.25); }
+    .config-table td { padding: 0.7rem 1rem; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: top; }
+    .config-table td code { font-size: 0.82em; }
+    .config-table tr:last-child td { border-bottom: none; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.25rem; margin: 2rem 0; }
+    .stat-card { background: rgba(15,23,42,0.6); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 1.25rem; text-align: center; }
+    .stat-number { font-size: 2rem; font-weight: 800; color: #34D399; font-family: var(--font-heading); margin-bottom: 0.25rem; }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  </style>
+</head>
+<body>
+  <div class="glow-bg-grid" aria-hidden="true"></div>
+  <div class="glow-blob glow-blob-1" aria-hidden="true"></div>
+  <div class="glow-blob glow-blob-2" aria-hidden="true"></div>
+
+  <!-- Header / Navigation -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="../index.html" class="brand" id="nav-brand">
+        <img src="../assets/logo-without-text-200px.png" alt="OpenCrawling Logo" class="brand-logo">
+        <span class="brand-name">OpenCrawling</span>
+      </a>
+      
+      <nav class="main-nav" aria-label="Main Navigation">
+        <ul>
+          <li><a href="../index.html#features">Features</a></li>
+          <li><a href="../sdk.html">Java SDK</a></li>
+          <li><a href="../index.html#standard">Open Standard</a></li>
+          <li><a href="../index.html#getting-started">Quick Start</a></li>
+          <li><a href="../download.html">Download</a></li>
+          <li><a href="../mcp.html">MCP Server</a></li>
+          <li><a href="../observability.html">Observability</a></li>
+          <li><a href="../index.html#blog" class="active">Blog</a></li>
+          <li><a href="../comparison.html">Compare</a></li>
+          <li><a href="../deck/">Vision Deck</a></li>
+          <li><a href="../team.html">Team</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle theme">
+          <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <a href="https://gitlab.com/opencrawling-group/opencrawling" target="_blank" rel="noopener noreferrer" class="github-btn" id="github-link">
+          <svg class="github-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="18" height="18"><path d="M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 0 1-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 0 1 4.82 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.49h8.1l2.44-7.51A.42.42 0 0 1 18.6 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.51L23 13.45a.84.84 0 0 1-.35.94z"/></svg>
+          <span>Star</span>
+        </a>
+        <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="Toggle Navigation" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="blog-article-wrapper">
+    <div class="back-link-wrapper">
+      <a href="../index.html#blog" class="back-link">&larr; Back to Blog Articles</a>
+    </div>
+
+    <header class="blog-hero">
+      <div class="blog-meta">
+        <span class="blog-category-badge">Official Release &bull; v1.0.5</span>
+        <span class="blog-meta-date">December 16, 2026</span>
+        <span class="blog-meta-read">&bull; 10 min read</span>
+      </div>
+      <h1 class="blog-article-title">OpenCrawling 1.0.5 Released: Scenarios, Platform API v1 and Migration at Scale</h1>
+      <p class="blog-article-lead">
+        OpenCrawling 1.0.4 showed that governed ingestion can be open source. <strong>OpenCrawling 1.0.5</strong> turns it into a platform you can drive end to end. You ask for an outcome (<em>inventory this repository, find its personal data, migrate it, make it searchable for agents</em>) and the new <strong>scenario engine</strong> runs it on one durable run engine. Every operation is now in <strong>Platform API v1</strong>, available from three SDKs, the <code>oc</code> CLI and MCP tools. The release also adds <strong>15 new connectors</strong>, many of them built for migrations of millions of documents.
+      </p>
+    </header>
+
+    <!-- Quick Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number">4</div>
+        <div class="stat-label">Ready-to-Run Scenarios</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">116</div>
+        <div class="stat-label">Platform API v1 Operations</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">15</div>
+        <div class="stat-label">New Connectors</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">3</div>
+        <div class="stat-label">SDKs: Java, Python, TypeScript</div>
+      </div>
+    </div>
+
+    <article class="blog-article-body">
+      <h2><span class="section-num">01</span> From Pipelines to Outcomes: The Scenario Engine</h2>
+      <p>
+        Until now you built an OpenCrawling job from parts: a repository connector, transformation steps and an output. That still works. In 1.0.5 you can also start from the result you need. A <strong>scenario</strong> is a ready-made, parameterized job with typed inputs, a run you can follow, and a report at the end. Four scenarios ship in this release:
+      </p>
+      <table class="config-table">
+        <thead>
+          <tr><th>Scenario</th><th>What a run does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>S2 repository-migration</code></td><td>Moves a source's documents and metadata to a migration target (file system by default, or Alfresco, Doxis, S3, Ozone, Iceberg, Jackrabbit, OnBase) using a mapping profile, and writes a migration ledger.</td></tr>
+          <tr><td><code>S3 pii-discovery</code></td><td>Report only: extracts each document's text with Apache Tika and finds a jurisdiction's personal data (GDPR, CCPA or HIPAA) with Microsoft Presidio, through the new <code>presidio</code> capability provider.</td></tr>
+          <tr><td><code>S4 content-inventory</code></td><td>The "what do we have" report: reads each document once, hashes it (SHA-256), writes nothing, and reports volumes, types, ages, owners, folders and exact duplicates.</td></tr>
+          <tr><td><code>S6 knowledge-ingestion</code></td><td>Makes a source searchable for people and agents: extraction, chunking, embeddings and indexing, with the source's ACLs carried to the index.</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Scenarios run on the same engine as every other job, so they get the same pause, resume, retries, approval gates and run history. The installation catalog (<code>GET /api/v1/catalog</code>) lists which capabilities and scenarios this installation can run and, when one can't, why not.
+      </p>
+      <pre><code># Discover what this installation can do, then run a content inventory and follow it
+oc scenarios list
+oc run start content-inventory --input source.connector=FileSystem_Local --follow</code></pre>
+
+      <h2><span class="section-num">02</span> Platform API v1: One Contract for Everything</h2>
+      <p>
+        <strong>Platform API v1</strong> (<code>/api/v1</code>) exposes every management operation over REST: connectors, jobs, runs, schedules, scenarios, providers, users and reports. The Admin UI, the SDKs and the CLI are all built on it, so anything you can click you can also script.
+      </p>
+      <ul>
+        <li><strong>Three SDKs with full coverage:</strong> the Java (<code>oc-java-client-sdk</code>), Python (<code>opencrawling-sdk</code>, new in this release) and TypeScript (<code>@opencrawling/sdk</code>) clients cover all 116 operations, and a parity test in CI checks that they stay complete.</li>
+        <li><strong>Agents included:</strong> scenarios are also MCP tools, and the new discovery and dry-run SPI lets agents look into a source, filtered by its ACLs, before they start a crawl.</li>
+        <li><strong>Built for automation:</strong> idempotency keys, durable runs, and an <code>oc run follow</code> command that exits <code>0</code> only when the run completes, which is useful in CI pipelines.</li>
+      </ul>
+
+      <h2><span class="section-num">03</span> 15 New Connectors</h2>
+      <p>
+        This release adds connectors for some of the most widely used enterprise content platforms, and new outputs for the targets that migrations need:
+      </p>
+      <table class="config-table">
+        <thead>
+          <tr><th>Repository (sources)</th><th>Outputs (targets)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>IBM FileNet P8 (Content Services GraphQL)</td><td>Elasticsearch 8.x / 9.x</td></tr>
+          <tr><td>OpenText Documentum (REST Services)</td><td>Apache Iceberg (with S3FileIO and SigV4 REST catalogs)</td></tr>
+          <tr><td>Google Drive and Shared Drives</td><td>Doxis 4 (CSB REST API)</td></tr>
+          <tr><td>Atlassian Confluence Cloud and Data Center</td><td>File system (local, NFS, SMB)</td></tr>
+          <tr><td>Zammad Helpdesk and Knowledge Base</td><td>AWS S3 (migration mode, multi-vendor presets)</td></tr>
+          <tr><td>Hyland OnBase (OnBase 25.1 / 26.1 REST APIs)</td><td>Alfresco Content Services (migration mode)</td></tr>
+          <tr><td>Hyland Content Innovation Cloud</td><td>Hyland OnBase</td></tr>
+          <tr><td>Web (phase 1a)</td><td></td></tr>
+        </tbody>
+      </table>
+      <p>
+        All 24 repository connectors now follow the same compliance rules, including <strong>fail-closed ACLs</strong>: a document with no ACL is never made public unless you explicitly allow it.
+      </p>
+
+      <h2><span class="section-num">04</span> Migration at Scale</h2>
+      <p>
+        Many 1.0.5 users move content out of a legacy ECM into an archive or a data lake, and this release puts much of its work into that workload:
+      </p>
+      <ul>
+        <li><strong>Amazon S3 Tables sink:</strong> next to each archived binary and its OIS sidecar, the S3 output can write one row per document into Apache Iceberg tables in an S3 table bucket, which you can query with Athena. If rows go missing, <code>oc s3 reconcile-tables</code> rebuilds them from the sidecars.</li>
+        <li><strong>Large files everywhere:</strong> every migration writer (file system, S3, Ozone, Alfresco, OnBase, Doxis) and every repository connector handles multi-gigabyte files without running out of memory or being evicted from Kafka.</li>
+        <li><strong>Per-output routing:</strong> each writer stores only the documents routed to its own output, so one document is never archived twice.</li>
+        <li><strong>Long runs without heap growth:</strong> crawl state lives in the control-plane store, and large listings are processed in slices, so runs over millions of documents keep their memory use bounded.</li>
+        <li><strong>Close the loop with the source:</strong> after a migration, an optional OnBase stamping run marks the archived documents in the source, but only the ones whose OIS sidecars confirm they were archived.</li>
+      </ul>
+
+      <div class="callout-box success">
+        <div class="callout-icon">&#128230;</div>
+        <div>
+          <p><strong>Every archived document is checkable:</strong> the file system output writes atomically and verifies SHA-256 checksums, and <code>POST /api/v1/connectors/filesystem/verify</code> runs a resumable integrity check over a whole archive.</p>
+        </div>
+      </div>
+
+      <h2><span class="section-num">05</span> Identity and Document Authorization</h2>
+      <p>
+        Security in 1.0.4 already meant carrying ACLs to the index. In 1.0.5 it also covers who is asking:
+      </p>
+      <ul>
+        <li><strong>OAuth2 / OIDC identity</strong> for MCP callers, the Admin UI (with a reference Keycloak setup), the SDKs and the CLI, plus RFC 8693 token exchange in the Java SDK.</li>
+        <li><strong>Document authorization SPI:</strong> one access gate for every MCP search backend, and an <strong>OpenFGA</strong> module with <code>shadow</code>, <code>intersection</code> and <code>openfga</code> modes, so you can roll it out gradually.</li>
+        <li><strong>Per-job and per-route authorization</strong> on the management plane, with the caller recorded for every run.</li>
+      </ul>
+
+      <h2><span class="section-num">06</span> A Shared Control Plane and a Native Scheduler</h2>
+      <p>
+        Several runtimes can now share one <strong>control-plane store</strong> (<code>file</code> or <code>jdbc</code>, with Flyway migrations) without losing updates. Runs are durable: you can pause, resume and retry them, and put them behind an approval gate. A <strong>native, cluster-safe scheduler</strong> runs jobs on cron expressions with time zones, overlap and misfire policies, DST handling, concurrency groups and an auto-pause circuit breaker. You no longer need an external cron.
+      </p>
+
+      <h2><span class="section-num">07</span> Capability Providers: Bring Your Own Engine</h2>
+      <p>
+        OCR, layout, classification, extraction, translation, PII detection, embeddings and local LLMs are now <strong>capability providers</strong> behind a public SPI. OpenCrawling ships open-source providers. If you want another engine, you write a provider against <code>oc-provider-spi</code> and check it with the JUnit 5 conformance kit <code>oc-provider-conformance</code>. Both are on Maven Central.
+      </p>
+
+      <h2><span class="section-num">08</span> Developer Experience</h2>
+      <p>
+        Everything you need to build on OpenCrawling is now on a public registry:
+      </p>
+      <pre><code># Python SDK (new)
+pip install opencrawling-sdk==1.0.5
+
+# TypeScript / JavaScript SDK
+npm install @opencrawling/sdk@1.0.5
+
+# CLI (macOS / Linux)
+brew install opencrawling/tap/oc
+
+# Scaffold a custom connector: the generated project builds straight from Maven Central
+mvn archetype:generate \
+  -DarchetypeGroupId=org.opencrawling.archetypes \
+  -DarchetypeArtifactId=opencrawling-archetype-repository-connector \
+  -DarchetypeVersion=1.0.5 \
+  -DgroupId=com.mycompany.connectors \
+  -DartifactId=my-repository-connector \
+  -Dversion=1.0.0-SNAPSHOT \
+  -DconnectorName=MyRepositoryConnector</code></pre>
+      <p>
+        Since 1.0.5, <code>opencrawling-parent</code>, <code>oc-core</code> and <code>oc-grpc-api</code> are published to Maven Central with every release, next to the Java SDK. A connector project generated from an archetype no longer needs a local build of OpenCrawling.
+      </p>
+
+      <h2><span class="section-num">09</span> Lighter Installations, a Newer Platform and a Verifiable Supply Chain</h2>
+      <ul>
+        <li><strong>Fewer moving parts:</strong> the runtime runs without Redis or Ollama, and the health status counts only the dependencies you actually use.</li>
+        <li><strong>Platform upgrades:</strong> Spring Boot 4.2.0, Spring AI 2.1.0, Apache Kafka 4.4.0 and Apache Tika 4.2.0, still on Java 25.</li>
+        <li><strong>Supply chain:</strong> CycloneDX SBOMs and a license policy check in every build, Cosign-signed release artifacts, SLSA provenance, OpenSSF Scorecard and Trivy scans.</li>
+      </ul>
+      <p>You can verify a download against the signature made by the release pipeline itself:</p>
+      <pre><code>curl -fsSL -O https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.5/downloads/SHA256SUMS.txt
+curl -fsSL -O https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.5/downloads/SHA256SUMS.txt.sigstore.json
+cosign verify-blob \
+  --bundle SHA256SUMS.txt.sigstore.json \
+  --certificate-oidc-issuer https://gitlab.com \
+  --certificate-identity 'https://gitlab.com/opencrawling-group/opencrawling//.gitlab-ci.yml@refs/tags/v1.0.5' \
+  SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt --ignore-missing</code></pre>
+
+      <h2><span class="section-num">10</span> Upgrading from 1.0.4</h2>
+      <div class="callout-box warning">
+        <div class="callout-icon">&#9888;&#65039;</div>
+        <div>
+          <p><strong>Check these before you upgrade.</strong> The full list, with details, is in the <a href="https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.5" target="_blank" rel="noopener">release notes</a>.</p>
+        </div>
+      </div>
+      <ul>
+        <li><strong>OpenAI support moved out of the core:</strong> use the new <code>openai-compatible</code> engine with your server's base URL.</li>
+        <li><strong>Fail-closed ACLs:</strong> empty ACLs and <code>includeAcls=false</code> no longer make documents public unless <code>allowPublicFallback</code> / <code>allowPublic</code> is set.</li>
+        <li><strong><code>governance</code> step order:</strong> it must be the last transformation step that changes documents. Only <code>filter</code> may follow it.</li>
+        <li><strong>Hyland OnBase:</strong> the connectors now use the real OnBase REST APIs, and options that have no REST counterpart are removed.</li>
+        <li><strong>Distribution ZIP:</strong> launchers load an optional <code>config/opencrawling.yml</code>. MySQL Connector/J and RAR extraction are no longer bundled; add JDBC drivers through <code>OPENCRAWLING_JDBC_DRIVERS_DIR</code>.</li>
+      </ul>
+
+      <h2><span class="section-num">11</span> Get Started in Three Minutes</h2>
+      <pre><code># 1. Download the decoupled Docker Compose definition (images :1.0.5, also :latest)
+curl -O https://opencrawling.org/docker-compose-decoupled-dockerhub.yml
+
+# 2. Start the stack
+docker compose -f docker-compose-decoupled-dockerhub.yml up -d
+
+# 3. Open the Admin UI at http://localhost:8080/ and the API docs at /swagger-ui.html</code></pre>
+
+      <div class="callout-box info">
+        <div class="callout-icon">&#128640;</div>
+        <div>
+          <p><strong>Installing on VMs or bare metal?</strong> Download the distribution ZIPs from the <a href="../download.html">Download Center</a> and follow the <a href="https://gitlab.com/opencrawling-group/opencrawling/-/wikis/VM-and-Bare-Metal-Distribution-Installation" target="_blank" rel="noopener">VM &amp; Bare-Metal Installation Guide</a>.</p>
+        </div>
+      </div>
+
+      <h2><span class="section-num">12</span> Thank You</h2>
+      <p>
+        1.0.5 is the work of a small, focused team. Thank you to everyone who contributed to this release:
+      </p>
+      <ul>
+        <li><strong>Luis Cabaceira</strong> for the scenario engine and its first four scenarios, Platform API v1, the control plane and durable runs, identity, document authorization with OpenFGA, the capability provider SPI, and the FileNet, Documentum and Doxis connectors.</li>
+        <li><strong>Michael Cizmar</strong> for the Web repository connector, the Elasticsearch 8.x/9.x output and OpenSearch 3.x support.</li>
+        <li><strong>Rafa Haro</strong> for Kafka pipeline reliability (retries and dead-lettering), document-keyed messages and complete document content in MCP.</li>
+        <li><strong>Piergiorgio Lucidi</strong> for the migration connectors and the S3 Tables sink, the Google Drive, Confluence, Zammad, OnBase and CIC connectors, the native scheduler, the Python SDK, and the release tooling.</li>
+      </ul>
+      <p>
+        Work on 1.0.6 has already started. Follow along on <a href="https://gitlab.com/opencrawling-group/opencrawling/-/issues" target="_blank" rel="noopener">GitLab</a>, and tell us which scenario you want next on <a href="https://join.slack.com/t/opencrawling/shared_invite/zt-43r2anb6q-YLoBsOrxCCcBWU5Up3P1rw" target="_blank" rel="noopener">Slack</a>.
+      </p>
+
+      <!-- CTA Box -->
+      <div class="article-cta">
+        <h3>Try OpenCrawling 1.0.5 Today</h3>
+        <p>Read the full release notes, download the release, or start from the documentation.</p>
+        <div class="cta-buttons">
+          <a href="https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.5" target="_blank" rel="noopener" class="btn btn-primary">Release Notes 1.0.5 &rarr;</a>
+          <a href="../download.html" class="btn btn-secondary">Download Center</a>
+          <a href="https://gitlab.com/opencrawling-group/opencrawling/-/wikis/home" target="_blank" rel="noopener" class="btn btn-secondary">Documentation</a>
+          <a href="https://gitlab.com/opencrawling-group/opencrawling" target="_blank" rel="noopener" class="btn btn-secondary">Star on GitLab ⭐</a>
+        </div>
+      </div>
+
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <img src="../assets/logo-without-text-200px.png" alt="OpenCrawling Logo" class="footer-logo">
+        <span>OpenCrawling&reg;</span>
+      </div>
+      <div class="footer-info">
+        <p>Distributed under the <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.</p>
+        <p>OpenCrawling&reg; is a registered trademark of the OpenCrawling Organization. View our <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/TRADEMARK.md" target="_blank" rel="noopener noreferrer">Trademark Policy</a>.</p>
+        <p>&copy; 2026 OpenCrawling Organization. Built with passion for open-source enterprise AI. Contact: <a href="mailto:info@opencrawling.org">info@opencrawling.org</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../js/main.js"></script>
+</body>
+</html>

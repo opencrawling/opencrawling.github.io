@@ -868,10 +868,10 @@ docker compose -f docker-compose-decoupled.yml up -d
 mvn archetype:generate \
   -DarchetypeGroupId=org.opencrawling.archetypes \
   -DarchetypeArtifactId=opencrawling-archetype-repository-connector \
-  -DarchetypeVersion=1.0.4 \
+  -DarchetypeVersion=1.0.5 \
   -DgroupId=com.mycompany.connectors \
   -DartifactId=my-repository-connector \
-  -Dversion=1.0.4 \
+  -Dversion=1.0.0-SNAPSHOT \
   -DconnectorName=SampleRepositoryConnector
 
 # Build, run unit &amp; Failsafe integration tests (*Test.java &amp; *IT.java), and launch with Docker overlay:
@@ -886,18 +886,18 @@ mvn verify</code></pre>
         <div class="tab-pane" id="tab-maven">
           <div class="code-wrapper">
             <button class="copy-code-btn" aria-label="Copy code block">Copy</button>
-            <pre><code class="language-xml">&lt;!-- Add core connector API to your Spring Boot application --&gt;
+            <pre><code class="language-xml">&lt;!-- Core connector API (Maven Central), for custom connectors --&gt;
 &lt;dependency&gt;
     &lt;groupId&gt;org.opencrawling&lt;/groupId&gt;
     &lt;artifactId&gt;oc-core&lt;/artifactId&gt;
-    &lt;version&gt;1.0.4&lt;/version&gt;
+    &lt;version&gt;1.0.5&lt;/version&gt;
 &lt;/dependency&gt;
 
-&lt;!-- Include FileSystem Repository Connector if required --&gt;
+&lt;!-- Capability provider SPI (Maven Central), for your own OCR, PII or embedding engine --&gt;
 &lt;dependency&gt;
     &lt;groupId&gt;org.opencrawling&lt;/groupId&gt;
-    &lt;artifactId&gt;oc-filesystem-repository-connector&lt;/artifactId&gt;
-    &lt;version&gt;1.0.4&lt;/version&gt;
+    &lt;artifactId&gt;oc-provider-spi&lt;/artifactId&gt;
+    &lt;version&gt;1.0.5&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
           </div>
         </div>
@@ -1023,6 +1023,21 @@ public class SampleRepositoryConnector implements RepositoryConnector {
     </div>
 
     <div class="blog-grid">
+      <article class="blog-card glass">
+        <div class="blog-card-meta">
+          <span class="blog-badge badge-new" style="background: linear-gradient(135deg, #10B981, #6366F1); color: #FFFFFF;">Official Release</span>
+          <span class="blog-date">December 16, 2026</span>
+          <span class="blog-read-time">10 min read</span>
+        </div>
+        <h3 class="blog-card-title"><a href="blog/announcing-opencrawling-1-0-5-scenarios-platform-api-and-migration-at-scale.html">OpenCrawling 1.0.5 Released: Scenarios, Platform API v1 and Migration at Scale</a></h3>
+        <p class="blog-excerpt">
+          Ask for an outcome and let OpenCrawling run it: a new <strong>scenario engine</strong> with four ready-to-run scenarios (migration, PII discovery, content inventory, knowledge ingestion), <strong>Platform API v1</strong> with all 116 operations in the Java, Python and TypeScript SDKs, <strong>15 new connectors</strong> including FileNet, Documentum, Google Drive, Confluence, Zammad and Hyland OnBase, Amazon S3 Tables, OAuth2/OIDC identity with OpenFGA, and a native scheduler.
+        </p>
+        <div class="blog-card-footer">
+          <a href="blog/announcing-opencrawling-1-0-5-scenarios-platform-api-and-migration-at-scale.html" class="card-link">Read the 1.0.5 Announcement &rarr;</a>
+        </div>
+      </article>
+
       <article class="blog-card glass">
         <div class="blog-card-meta">
           <span class="blog-badge badge-new" style="background: linear-gradient(135deg, #0EA5E9, #10B981); color: #052E16;">Hands-On Tutorial</span>
