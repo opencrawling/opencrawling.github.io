@@ -1,14 +1,14 @@
 {
   "repository": "opencrawling-group/opencrawling",
   "host": "https://gitlab.com",
-  "generatedAt": "2026-12-16T09:29:29Z",
+  "generatedAt": "2026-12-17T23:16:42Z",
   "stable": {
     "version": "1.0.5",
     "baseVersion": "1.0.5",
     "tag": "v1.0.5",
     "name": "OpenCrawling v1.0.5",
     "prerelease": false,
-    "publishedAt": "2026-12-16T09:16:37.723Z",
+    "publishedAt": "2026-12-16T09:16:37.000Z",
     "commitSha": "58d1c0518c7f98055f00720056d1376209b210c7",
     "shortSha": "58d1c051",
     "releaseUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.5",
@@ -82,6 +82,17 @@
         "sha256Url": null,
         "sigstoreUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.5/downloads/oc-cli-1.0.5.jar.sigstore.json",
         "ascUrl": null
+      },
+      {
+        "name": "oc-java-client-sdk-1.0.5.jar",
+        "category": "sdk",
+        "label": "Java Client SDK JAR",
+        "sizeBytes": 302160,
+        "downloadUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.5/downloads/oc-java-client-sdk-1.0.5.jar",
+        "sha256": "303d7c9928e644197f9abc87c2e5ff095102f2017397d61b7acfe193d2fc75d9",
+        "sha256Url": null,
+        "sigstoreUrl": null,
+        "ascUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.5/downloads/oc-java-client-sdk-1.0.5.jar.asc"
       },
       {
         "name": "opencrawling_sdk-1.0.5-py3-none-any.whl",
@@ -190,5 +201,192 @@
       "slsaProvenanceUrl": null
     }
   },
-  "rc": null
+  "rc": {
+    "version": "1.0.6-rc.20261217",
+    "baseVersion": "1.0.6",
+    "tag": "v1.0.6-rc.20261217",
+    "name": "OpenCrawling 1.0.6-rc.20261217 (Nightly RC)",
+    "prerelease": true,
+    "publishedAt": "2026-12-17T23:15:01.286Z",
+    "commitSha": "d3eddfef1af15bcc73fb85b2166a1aa2914e4887",
+    "shortSha": "d3eddfef",
+    "releaseUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217",
+    "compareUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/compare/v1.0.5...d3eddfef1af15bcc73fb85b2166a1aa2914e4887",
+    "dockerTag": "1.0.6-rc.20261217",
+    "dockerRollingTag": "rc",
+    "dockerSeriesTag": "1.0.6-rc",
+    "assets": [
+      {
+        "name": "opencrawling-platform-dist-1.0.6-rc.20261217.zip",
+        "category": "distribution",
+        "label": "Full Platform Distribution (Runtime, Embedding, Admin UI, CLI)",
+        "sizeBytes": 881905289,
+        "downloadUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling-platform-dist-1.0.6-rc.20261217.zip",
+        "sha256": "7a42c8eeab563a96c28da8d04e22a3f72701692bdb55e03f42e1add73c80c332",
+        "sha256Url": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling-platform-dist-1.0.6-rc.20261217.zip.sha256",
+        "sigstoreUrl": null,
+        "ascUrl": null
+      },
+      {
+        "name": "opencrawling-runtime-dist-1.0.6-rc.20261217.zip",
+        "category": "distribution",
+        "label": "Standalone Runtime & MCP Server Distribution",
+        "sizeBytes": 549467610,
+        "downloadUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling-runtime-dist-1.0.6-rc.20261217.zip",
+        "sha256": "a43aa08f0d5ec3c62e647f14253d8bcdd1e9c2313fd53c2aeeab116be5141bcc",
+        "sha256Url": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling-runtime-dist-1.0.6-rc.20261217.zip.sha256",
+        "sigstoreUrl": null,
+        "ascUrl": null
+      },
+      {
+        "name": "opencrawling-embedding-service-dist-1.0.6-rc.20261217.zip",
+        "category": "distribution",
+        "label": "Stateless Embedding Service Distribution",
+        "sizeBytes": 229247249,
+        "downloadUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling-embedding-service-dist-1.0.6-rc.20261217.zip",
+        "sha256": "60abfe53d0d73e7e7038301303a89b84dabff263137c7793d67a1e527a42e4b7",
+        "sha256Url": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling-embedding-service-dist-1.0.6-rc.20261217.zip.sha256",
+        "sigstoreUrl": null,
+        "ascUrl": null
+      },
+      {
+        "name": "opencrawling-admin-ui-dist-1.0.6-rc.20261217.zip",
+        "category": "distribution",
+        "label": "Standalone Admin UI Static Bundle",
+        "sizeBytes": 390439,
+        "downloadUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling-admin-ui-dist-1.0.6-rc.20261217.zip",
+        "sha256": "477d6116c61eb42bf6bad5d52bf93f10bc9d81a95a5defa7cf0943b9dd18b52c",
+        "sha256Url": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling-admin-ui-dist-1.0.6-rc.20261217.zip.sha256",
+        "sigstoreUrl": null,
+        "ascUrl": null
+      },
+      {
+        "name": "opencrawling-cli-dist-1.0.6-rc.20261217.zip",
+        "category": "distribution",
+        "label": "Standalone CLI Distribution (with launchers)",
+        "sizeBytes": 98964518,
+        "downloadUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling-cli-dist-1.0.6-rc.20261217.zip",
+        "sha256": "a58eeed61d2cdd0b34e2a3f67f0499a795b2ca2687122290b22bb6c064368123",
+        "sha256Url": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling-cli-dist-1.0.6-rc.20261217.zip.sha256",
+        "sigstoreUrl": null,
+        "ascUrl": null
+      },
+      {
+        "name": "oc-cli-1.0.6-rc.20261217.jar",
+        "category": "cli",
+        "label": "Standalone Executable CLI JAR (Java 25)",
+        "sizeBytes": 108053281,
+        "downloadUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/oc-cli-1.0.6-rc.20261217.jar",
+        "sha256": "971551eeda47e1b838afe3db43d082abb9eb2d026eded1a95772be45da572da8",
+        "sha256Url": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/oc-cli-1.0.6-rc.20261217.jar.sha256",
+        "sigstoreUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/oc-cli-1.0.6-rc.20261217.jar.sigstore.json",
+        "ascUrl": null
+      },
+      {
+        "name": "oc-java-client-sdk-1.0.6-rc.20261217.jar",
+        "category": "sdk",
+        "label": "Java Client SDK JAR",
+        "sizeBytes": 309026,
+        "downloadUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/oc-java-client-sdk-1.0.6-rc.20261217.jar",
+        "sha256": "fc90798fedae451a111d9356b548bfbccac7270c0345992ad588f3abcc01e972",
+        "sha256Url": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/oc-java-client-sdk-1.0.6-rc.20261217.jar.sha256",
+        "sigstoreUrl": null,
+        "ascUrl": null
+      },
+      {
+        "name": "opencrawling_sdk-1.0.6rc20261217-py3-none-any.whl",
+        "category": "python-sdk",
+        "label": "Python Client SDK Wheel (PyPI / PEP 561)",
+        "sizeBytes": 105402,
+        "downloadUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling_sdk-1.0.6rc20261217-py3-none-any.whl",
+        "sha256": "db4c8d88772518a3ef66b0865b831cfe5f2108c45cd9423be30bfc45c5f6fa42",
+        "sha256Url": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling_sdk-1.0.6rc20261217-py3-none-any.whl.sha256",
+        "sigstoreUrl": null,
+        "ascUrl": null
+      },
+      {
+        "name": "opencrawling_sdk-1.0.6rc20261217.tar.gz",
+        "category": "python-sdk",
+        "label": "Python Client SDK Source Distribution (sdist)",
+        "sizeBytes": 106038,
+        "downloadUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling_sdk-1.0.6rc20261217.tar.gz",
+        "sha256": "10801353a2ef95c19a23222086697590b6b87362f18150da2f1a77682367c49e",
+        "sha256Url": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling_sdk-1.0.6rc20261217.tar.gz.sha256",
+        "sigstoreUrl": null,
+        "ascUrl": null
+      },
+      {
+        "name": "OpenCrawling-User-and-Installation-Guide.pdf",
+        "category": "docs",
+        "label": "User & Installation Guide (PDF)",
+        "sizeBytes": 146671,
+        "downloadUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/OpenCrawling-User-and-Installation-Guide.pdf",
+        "sha256": "5d830062f35a9ca2b987e051c50c6d37cb2043dbdfe397385fddf2c4b65b6c01",
+        "sha256Url": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/OpenCrawling-User-and-Installation-Guide.pdf.sha256",
+        "sigstoreUrl": null,
+        "ascUrl": null
+      },
+      {
+        "name": "OpenCrawling-Reference-Documentation-1.0.6-rc.20261217.pdf",
+        "category": "docs",
+        "label": "Complete Reference Documentation (PDF)",
+        "sizeBytes": 12422681,
+        "downloadUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/OpenCrawling-Reference-Documentation-1.0.6-rc.20261217.pdf",
+        "sha256": "6e988f6cab612822863259b734d6d43b37717c91f5f954f8397686f6789b76aa",
+        "sha256Url": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/OpenCrawling-Reference-Documentation-1.0.6-rc.20261217.pdf.sha256",
+        "sigstoreUrl": null,
+        "ascUrl": null
+      },
+      {
+        "name": "docker-compose-apps-rc.yml",
+        "category": "compose",
+        "label": "Docker Compose Stack (docker-compose-apps-rc.yml)",
+        "sizeBytes": 4386,
+        "downloadUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/docker-compose-apps-rc.yml",
+        "sha256": "9be1850b582253aa95b807d8a2ac29c3bb675513e0d88832cb0941f4c8cc36e8",
+        "sha256Url": null,
+        "sigstoreUrl": null,
+        "ascUrl": null
+      },
+      {
+        "name": "docker-compose-decoupled-rc.yml",
+        "category": "compose",
+        "label": "Docker Compose Stack (docker-compose-decoupled-rc.yml)",
+        "sizeBytes": 18192,
+        "downloadUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/docker-compose-decoupled-rc.yml",
+        "sha256": "f51b14d1d0feb4cdc13cbc313dc172f85a4e959b3427fb813303ed2c697570ab",
+        "sha256Url": null,
+        "sigstoreUrl": null,
+        "ascUrl": null
+      },
+      {
+        "name": "opencrawling-1.0.6-rc.20261217-sbom.cdx.json",
+        "category": "other",
+        "label": "opencrawling-1.0.6-rc.20261217-sbom.cdx.json",
+        "sizeBytes": 1908038,
+        "downloadUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling-1.0.6-rc.20261217-sbom.cdx.json",
+        "sha256": "ea936620f126e43ae2d1881bffbc7ba040684a6a5bc80c80b85e0ae5cbb5cd16",
+        "sha256Url": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling-1.0.6-rc.20261217-sbom.cdx.json.sha256",
+        "sigstoreUrl": null,
+        "ascUrl": null
+      },
+      {
+        "name": "opencrawling-admin-ui-1.0.6-rc.20261217-sbom.cdx.json",
+        "category": "other",
+        "label": "opencrawling-admin-ui-1.0.6-rc.20261217-sbom.cdx.json",
+        "sizeBytes": 67613,
+        "downloadUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling-admin-ui-1.0.6-rc.20261217-sbom.cdx.json",
+        "sha256": "a24ec0231467735d05757fb73c30c3cb533378dcebdbe2f69ea63e0821708b62",
+        "sha256Url": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/opencrawling-admin-ui-1.0.6-rc.20261217-sbom.cdx.json.sha256",
+        "sigstoreUrl": null,
+        "ascUrl": null
+      }
+    ],
+    "verification": {
+      "sha256SumsUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/SHA256SUMS.txt",
+      "cosignBundleUrl": "https://gitlab.com/opencrawling-group/opencrawling/-/releases/v1.0.6-rc.20261217/downloads/SHA256SUMS.txt.sigstore.json",
+      "cosignPubUrl": null,
+      "slsaProvenanceUrl": null
+    }
+  }
 }
