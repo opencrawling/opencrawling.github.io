@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open Ingestion Standard (OIS) | OpenCrawling®</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Explore the Open Ingestion Standard (OIS): interactive architecture diagram, live JSON Schema Explorer, per-step processing provenance (ois:provenance.steps), composable pipeline.steps, fail-closed ACL &amp; ReBAC security, and persistent .ois.json archive sidecars.">
+  <meta name="keywords" content="Open Ingestion Standard, OIS, JSON Schema, ois:provenance.steps, ois:governance, FAIL_CLOSED ACL, ReBAC, OpenFGA, .ois.json sidecar, Apache Iceberg, Amazon S3 Tables, RFC 8693, OASIS TC Proposal, OpenCrawling">
+  <meta name="author" content="OpenCrawling Core Team">
+  <link rel="canonical" href="https://opencrawling.org/ois.html">
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Open Ingestion Standard (OIS) — Vendor-Neutral Enterprise Ingestion & Sidecar Specification",
+    "description": "Vendor-neutral JSON/YAML specification for Zero-Trust AI/RAG ingestion, per-step provenance, composable pipeline steps, persistent .ois.json archive sidecars, and open lakehouse tables.",
+    "url": "https://opencrawling.org/ois.html",
+    "author": {
+      "@type": "Organization",
+      "name": "OpenCrawling Organization",
+      "url": "https://opencrawling.org/"
+    }
+  }
+  </script>
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://opencrawling.org/ois.html">
+  <meta property="og:title" content="Open Ingestion Standard (OIS) | OpenCrawling®">
+  <meta property="og:description" content="Interactive architecture diagram and JSON Schema Explorer for the Open Ingestion Standard (OIS): Fail-Closed ACLs, ReBAC, per-step provenance, composable steps, and .ois.json sidecars.">
+  <meta property="og:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://opencrawling.org/ois.html">
+  <meta property="twitter:title" content="Open Ingestion Standard (OIS) | OpenCrawling®">
+  <meta property="twitter:description" content="Explore how the Open Ingestion Standard (OIS) works with an interactive lifecycle diagram and live JSON Schema Explorer.">
+  <meta property="twitter:image" content="https://opencrawling.org/assets/logo-without-text-200px.png">
+
+  <!-- SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C3AED' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/%3E%3C/svg%3E">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/ois-page.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <!-- Background Decorative Gradients -->
+  <div class="glow-bg-grid" aria-hidden="true"></div>
+  <div class="glow-blob glow-blob-1" aria-hidden="true"></div>
+  <div class="glow-blob glow-blob-2" aria-hidden="true"></div>
+
+  <!-- Header / Navigation -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand" id="nav-brand">
+        <img src="assets/logo-without-text-200px.png" alt="OpenCrawling Logo" class="brand-logo">
+        <span class="brand-name">OpenCrawling</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html#features">Features</a></li>
+          <li><a href="sdk.html">Java SDK</a></li>
+          <li><a href="ois.html" class="active" aria-current="page">Open Standard</a></li>
+          <li><a href="index.html#getting-started">Quick Start</a></li>
+          <li><a href="download.html">Download</a></li>
+          <li><a href="mcp.html">MCP Server</a></li>
+          <li><a href="observability.html">Observability</a></li>
+          <li><a href="index.html#blog">Blog</a></li>
+          <li><a href="comparison.html">Compare</a></li>
+          <li><a href="deck/">Vision Deck</a></li>
+          <li><a href="team.html">Team</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle theme">
+          <svg aria-hidden="true" class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg aria-hidden="true" class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <a href="https://gitlab.com/opencrawling-group/opencrawling" target="_blank" rel="noopener noreferrer" class="github-btn" id="github-link">
+          <svg aria-hidden="true" class="github-icon" viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 0 1-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 0 1 4.82 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.49h8.1l2.44-7.51A.42.42 0 0 1 18.6 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.51L23 13.45a.84.84 0 0 1-.35.94z"/></svg>
+          <span>Star</span>
+        </a>
+        <button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="Toggle Navigation" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="ois-wrapper" tabindex="-1">
+    <!-- Hero -->
+    <section class="ois-hero">
+      <div class="ois-hero-badge">Open Specification &bull; OIS 1.0 &bull; OASIS TC Proposal</div>
+      <h1>Open Ingestion Standard (OIS)</h1>
+      <p>
+        A vendor-neutral JSON/YAML specification for Zero-Trust AI/RAG ingestion, persistent <strong><code>&lt;key&gt;.ois.json</code></strong> archive sidecars (Apache Ozone, AWS S3, NFS/SMB File Systems), open lakehouse tables (Apache Iceberg &amp; Amazon S3 Tables), <strong>per-step processing provenance (<code>ois:provenance.steps[]</code>)</strong>, and composable <strong><code>pipeline.steps[]</code></strong> governance.
+      </p>
+      <div class="ois-hero-actions">
+        <a href="#ois-diagram" class="btn btn-primary">Explore Interactive Diagram</a>
+        <a href="#schema-explorer" class="btn btn-secondary">Inspect Live Schemas</a>
+        <a href="https://github.com/opencrawling/open-ingestion-standard" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">GitHub Specification</a>
+        <a href="https://github.com/opencrawling/open-ingestion-standard/blob/master/OASIS-PROPOSAL.md" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">OASIS TC Proposal</a>
+      </div>
+    </section>
+
+    <!-- Interactive Architecture & Lifecycle Diagram -->
+    <section id="ois-diagram" class="ois-section">
+      <div class="ois-section-header">
+        <h2>How the Open Ingestion Standard Works</h2>
+        <p>Switch between RAG Vector Ingestion, Archive &amp; Sidecar Migration, and Delete Tombstone lifecycles, then click any stage to inspect the normative rules and live OIS JSON envelope.</p>
+      </div>
+
+      <div class="ois-diagram-shell">
+        <div class="ois-diagram-toolbar">
+          <div class="ois-mode-group" role="group" aria-label="OIS lifecycle mode">
+            <button type="button" class="ois-mode-btn" data-mode="rag" aria-pressed="true">RAG &amp; Vector Mode</button>
+            <button type="button" class="ois-mode-btn" data-mode="sidecar" aria-pressed="false">Archive &amp; Sidecar Mode</button>
+            <button type="button" class="ois-mode-btn" data-mode="delete" aria-pressed="false">Delete Tombstone Mode</button>
+          </div>
+          <div class="ois-playback-controls">
+            <button type="button" id="ois-play-btn" class="ois-ctrl-btn" aria-pressed="false">&#9654; Play Walkthrough</button>
+            <button type="button" id="ois-next-btn" class="ois-ctrl-btn">Next Stage &rarr;</button>
+          </div>
+        </div>
+
+        <div class="ois-mode-banner">
+          <span id="ois-mode-banner-text">Extracts content, runs composable pipeline.steps[] + governance, records ois:provenance.steps[], and indexes chunks with FAIL_CLOSED ACLs &amp; ReBAC.</span>
+          <span class="ois-mode-pill" id="ois-mode-pill">action: "UPSERT" &bull; RAG / Vector Mode</span>
+        </div>
+
+        <div class="ois-pipeline-track" role="group" aria-label="OIS five-stage lifecycle">
+          <button type="button" class="ois-stage-node" aria-pressed="true">
+            <span class="ois-stage-step-num">Stage 1</span>
+            <span class="ois-stage-title">Source &amp; Trigger</span>
+            <span class="ois-stage-key">source + trigger + metadata</span>
+            <span class="ois-stage-badge">RFC 8693 + anyOf</span>
+          </button>
+          <button type="button" class="ois-stage-node" aria-pressed="false">
+            <span class="ois-stage-step-num">Stage 2</span>
+            <span class="ois-stage-title">Claim Check &amp; Digest</span>
+            <span class="ois-stage-key">content.claimCheckUri + sha256</span>
+            <span class="ois-stage-badge">Zero-Loss Binary</span>
+          </button>
+          <button type="button" class="ois-stage-node" aria-pressed="false">
+            <span class="ois-stage-step-num">Stage 3</span>
+            <span class="ois-stage-title">Composable Steps &amp; Governance</span>
+            <span class="ois-stage-key">spec.pipeline.steps[] + ois:governance</span>
+            <span class="ois-stage-badge">ALLOW / REDACT / DROP</span>
+          </button>
+          <button type="button" class="ois-stage-node" aria-pressed="false">
+            <span class="ois-stage-step-num">Stage 4</span>
+            <span class="ois-stage-title">Per-Step Provenance</span>
+            <span class="ois-stage-key">ois:provenance.steps[]</span>
+            <span class="ois-stage-badge">New in OIS 1.0</span>
+          </button>
+          <button type="button" class="ois-stage-node" aria-pressed="false">
+            <span class="ois-stage-step-num">Stage 5</span>
+            <span class="ois-stage-title">Fail-Closed Vector Delivery</span>
+            <span class="ois-stage-key">security + Vector / MCP</span>
+            <span class="ois-stage-badge">FAIL_CLOSED + ReBAC</span>
+          </button>
+        </div>
+
+        <div class="ois-inspector">
+          <div class="ois-inspector-meta">
+            <h3 id="ois-inspector-title">Stage 1: Source &amp; Trigger</h3>
+            <p class="ois-inspector-summary" id="ois-inspector-summary"></p>
+            <ul class="ois-rule-list" id="ois-inspector-rules"></ul>
+            <div class="ois-inspector-tags" id="ois-inspector-tags"></div>
+          </div>
+          <div class="ois-inspector-code-wrap">
+            <div class="ois-code-bar">
+              <span id="ois-inspector-filename">stage-1-source-envelope.json</span>
+              <button type="button" id="ois-inspector-copy" class="ois-copy-btn">Copy JSON</button>
+            </div>
+            <pre><code id="ois-inspector-code"></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Pillars & Latest Specification Updates -->
+    <section id="pillars" class="ois-section">
+      <div class="ois-section-header">
+        <h2>Core Pillars &amp; Latest Standard Updates</h2>
+        <p>Aligned with the latest <code>open-ingestion-standard</code> schema amendments and validated continuously against OpenCrawling 1.0.5+.</p>
+      </div>
+
+      <div class="ois-pillars-grid">
+        <article class="ois-pillar-card">
+          <span class="ois-new-pill">New in OIS</span>
+          <div class="ois-pillar-icon" aria-hidden="true">&#128269;</div>
+          <h3>Per-Step Provenance (<code>ois:provenance.steps[]</code>)</h3>
+          <p>Every extraction, OCR, classification, governance, or review step appends an immutable record with <code>engine</code>, <code>modelChecksum</code>, SPDX <code>licenses</code>, <code>external</code> egress flag, <code>confidence</code>, and <code>decision</code>.</p>
+        </article>
+
+        <article class="ois-pillar-card">
+          <span class="ois-new-pill">New in OIS</span>
+          <div class="ois-pillar-icon" aria-hidden="true">&#9881;&#65039;</div>
+          <h3>Composable <code>pipeline.steps[]</code> &amp; Governance</h3>
+          <p>Declare ordered transformation and governance steps (<code>extract-text</code>, <code>governance</code>, <code>migration-mapping</code>, capability-provider plugins) across both RAG and archive/migration pipelines.</p>
+        </article>
+
+        <article class="ois-pillar-card">
+          <div class="ois-pillar-icon" aria-hidden="true">&#128274;</div>
+          <h3>Normative <code>FAIL_CLOSED</code> ACL &amp; ReBAC</h3>
+          <p>Empty <code>permissions[]</code> always deny everyone. Explicit <code>deny</code> overrides <code>read</code>/<code>write</code>, and optional OpenFGA / Zanzibar <code>relationships[]</code> tuples travel alongside static ACLs.</p>
+        </article>
+
+        <article class="ois-pillar-card">
+          <div class="ois-pillar-icon" aria-hidden="true">&#128230;</div>
+          <h3>Persistent <code>&lt;key&gt;.ois.json</code> Sidecars &amp; Lakehouse</h3>
+          <p>Store bit-for-bit binaries with <code>SHA-256</code> digests and companion <code>.ois.json</code> sidecars on Apache Ozone, AWS S3, or NFS/SMB File Systems, or project rows into Apache Iceberg &amp; Amazon S3 Tables.</p>
+        </article>
+
+        <article class="ois-pillar-card">
+          <div class="ois-pillar-icon" aria-hidden="true">&#128218;</div>
+          <h3>Lossless Multi-Valued Metadata &amp; Tombstones</h3>
+          <p>Declared properties (<code>title</code>, <code>author</code>, <code>cmis:*</code>, <code>bpmn:*</code>) accept single scalars or arrays via <code>anyOf</code>, and <code>action: "DELETE"</code> tombstones guarantee zero-drop deletion sync.</p>
+        </article>
+
+        <article class="ois-pillar-card">
+          <div class="ois-pillar-icon" aria-hidden="true">&#9989;</div>
+          <h3>Multi-Language SDKs &amp; CI Conformance</h3>
+          <p>Reference SDKs in Java 25, Python 3.11+, and TypeScript (<code>@opencrawling/sdk</code>), plus automated CI sidecar conformance testing against the canonical <code>document.schema.json</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Moved & Upgraded Interactive OIS Schema Explorer -->
+    <section id="schema-explorer" class="ois-section">
+      <div class="ois-section-header">
+        <h2>Interactive OIS Schema Explorer</h2>
+        <p>Inspect real-world OIS <code>document.schema.json</code> and <code>job.schema.json</code> payloads across enterprise repositories, archive sidecars, composable pipelines, and delete tombstones.</p>
+      </div>
+
+      <div class="ois-schema-shell">
+        <div class="ois-tablist-bar">
+          <div id="ois-schema-tablist" class="ois-tablist" role="tablist" focusgroup="tablist nomemory" aria-label="OIS JSON schema examples">
+            <button type="button" id="tab-standard" class="ois-schema-tab" role="tab" data-schema="standard" aria-selected="true" focusgroupstart tabindex="0">Document</button>
+            <button type="button" id="tab-sidecar" class="ois-schema-tab" role="tab" data-schema="sidecar" aria-selected="false" tabindex="-1">Cloud Sidecar (.ois.json)</button>
+            <button type="button" id="tab-agenticJob" class="ois-schema-tab" role="tab" data-schema="agenticJob" aria-selected="false" tabindex="-1">Agentic Job + Steps</button>
+            <button type="button" id="tab-filesystemSidecar" class="ois-schema-tab" role="tab" data-schema="filesystemSidecar" aria-selected="false" tabindex="-1">FileSystem Sidecar</button>
+            <button type="button" id="tab-sharepoint" class="ois-schema-tab" role="tab" data-schema="sharepoint" aria-selected="false" tabindex="-1">SharePoint Online</button>
+            <button type="button" id="tab-googledrive" class="ois-schema-tab" role="tab" data-schema="googledrive" aria-selected="false" tabindex="-1">Google Drive</button>
+            <button type="button" id="tab-confluence" class="ois-schema-tab" role="tab" data-schema="confluence" aria-selected="false" tabindex="-1">Confluence</button>
+            <button type="button" id="tab-mfiles" class="ois-schema-tab" role="tab" data-schema="mfiles" aria-selected="false" tabindex="-1">M-Files</button>
+            <button type="button" id="tab-documentum" class="ois-schema-tab" role="tab" data-schema="documentum" aria-selected="false" tabindex="-1">Documentum</button>
+            <button type="button" id="tab-zammad" class="ois-schema-tab" role="tab" data-schema="zammad" aria-selected="false" tabindex="-1">Zammad ITSM</button>
+            <button type="button" id="tab-email" class="ois-schema-tab" role="tab" data-schema="email" aria-selected="false" tabindex="-1">Email (IMAP/mbox)</button>
+            <button type="button" id="tab-openarch" class="ois-schema-tab" role="tab" data-schema="openarch" aria-selected="false" tabindex="-1">Hyland OpenArch</button>
+            <button type="button" id="tab-grpc" class="ois-schema-tab" role="tab" data-schema="grpc" aria-selected="false" tabindex="-1">gRPC Push</button>
+            <button type="button" id="tab-doxis" class="ois-schema-tab" role="tab" data-schema="doxis" aria-selected="false" tabindex="-1">Doxis ECM</button>
+            <button type="button" id="tab-jdbc" class="ois-schema-tab" role="tab" data-schema="jdbc" aria-selected="false" tabindex="-1">JDBC Tabular</button>
+            <button type="button" id="tab-delete" class="ois-schema-tab" role="tab" data-schema="delete" aria-selected="false" tabindex="-1">Delete Tombstone</button>
+            <button type="button" id="tab-cmis" class="ois-schema-tab" role="tab" data-schema="cmis" aria-selected="false" tabindex="-1">CMIS</button>
+            <button type="button" id="tab-bpmn" class="ois-schema-tab" role="tab" data-schema="bpmn" aria-selected="false" tabindex="-1">BPMN 2.0</button>
+          </div>
+        </div>
+
+        <div class="ois-schema-meta-bar">
+          <span class="ois-schema-filename" id="schema-filename">sample-document.json</span>
+          <div style="display: flex; gap: 0.6rem; align-items: center;">
+            <a href="https://github.com/opencrawling/open-ingestion-standard/tree/master/schemas" target="_blank" rel="noopener noreferrer" class="ois-copy-btn" style="text-decoration: none; display: inline-flex; align-items: center;">View JSON Schemas &nearr;</a>
+            <button type="button" id="schema-copy-btn" class="ois-copy-btn">Copy JSON</button>
+          </div>
+        </div>
+
+        <div id="ois-schema-panel" role="tabpanel" aria-labelledby="tab-standard" tabindex="0">
+          <div class="ois-schema-panel-inner">
+            <pre><code class="language-json" id="schema-code-block">{
+  "id": "doc-554032-sp",
+  "action": "UPSERT",
+  "source": { "type": "sharepoint", "instance": "https://contoso.sharepoint.com/sites/Finance", "connectorVersion": "1.0.5" },
+  "content": { "mimeType": "application/pdf", "sidecarUri": "ofs://.../doc.pdf.ois.json", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" },
+  "metadata": {
+    "title": "Fiscal Strategy",
+    "author": ["Alice Martin", "Marco Bianchi"],
+    "ois:governance": { "decision": "REDACT", "redacted": true, "redactionCategories": ["EMAIL", "IBAN"] }
+  },
+  "security": { "evaluationPolicy": "FAIL_CLOSED", "inheritanceEnabled": true, "permissions": [] }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Standardization Roadmap & OASIS Governance -->
+    <section id="roadmap" class="ois-section">
+      <div class="ois-section-header">
+        <h2>Standardization Roadmap &amp; Open Governance</h2>
+        <p>Driven openly on GitHub with continuous reference conformance in OpenCrawling and a formal Technical Committee proposal for OASIS Open.</p>
+      </div>
+
+      <div class="ois-roadmap-grid">
+        <article class="ois-roadmap-card">
+          <h3>Phase 1: Schema Stabilization</h3>
+          <ul>
+            <li><strong>Completed:</strong> Core <code>document.schema.json</code> &amp; <code>job.schema.json</code> with <code>FAIL_CLOSED</code> ACLs, ReBAC, and <code>.ois.json</code> sidecars.</li>
+            <li><strong>Completed:</strong> Lossless multi-valued metadata (<code>anyOf</code>), <code>DELETE</code> tombstones, per-step <code>ois:provenance.steps[]</code>, and composable <code>pipeline.steps[]</code>.</li>
+            <li><strong>Next:</strong> Formal RFC workflows and columnar Parquet/Iceberg mapping conventions.</li>
+          </ul>
+        </article>
+
+        <article class="ois-roadmap-card">
+          <h3>Phase 2: SDKs &amp; Conformance</h3>
+          <ul>
+            <li><strong>Shipped:</strong> Reference SDKs in Java 25, Python 3.11+, and TypeScript (<code>@opencrawling/sdk</code>).</li>
+            <li><strong>Shipped:</strong> Automated CI sidecar &amp; tombstone conformance tests across Ozone, S3, and FileSystem.</li>
+            <li><strong>Next:</strong> Standalone vendor-neutral conformance harness and Go SDK.</li>
+          </ul>
+        </article>
+
+        <article class="ois-roadmap-card">
+          <h3>Phase 3: OASIS Open Standard</h3>
+          <ul>
+            <li><strong>In Progress:</strong> Forming the OASIS Open Ingestion Standard Technical Committee.</li>
+            <li><strong>Alignment:</strong> Collaboration with OASIS CMIS, CoSAI (Coalition for Secure AI), Data Provenance, and XACML/ACAL.</li>
+            <li><strong>Get Involved:</strong> <a href="https://github.com/opencrawling/open-ingestion-standard" target="_blank" rel="noopener noreferrer">Contribute on GitHub &rarr;</a></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div id="ois-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <img src="assets/logo-without-text-200px.png" alt="OpenCrawling Logo" class="footer-logo">
+        <span>OpenCrawling&reg;</span>
+      </div>
+      <div class="footer-info">
+        <p>Distributed under the <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.</p>
+        <p>OpenCrawling&reg; is a registered trademark of the OpenCrawling Organization. View our <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/TRADEMARK.md" target="_blank" rel="noopener noreferrer">Trademark Policy</a>.</p>
+        <p>&copy; 2026 OpenCrawling Organization. Built with passion for open-source enterprise AI. Contact: <a href="mailto:info@opencrawling.org">info@opencrawling.org</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/main.js"></script>
+  <script src="js/ois-page.js"></script>
+</body>
+</html>
