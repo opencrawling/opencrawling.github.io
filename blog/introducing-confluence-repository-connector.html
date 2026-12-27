@@ -242,6 +242,7 @@
   <div class="glow-blob glow-blob-2" aria-hidden="true"></div>
 
   <!-- Header / Navigation -->
+  <!-- @partial:header -->
   <header class="site-header">
     <div class="header-container">
       <a href="../index.html" class="brand" id="nav-brand">
@@ -286,6 +287,7 @@
       </div>
     </div>
   </header>
+  <!-- /@partial:header -->
 
   <main class="blog-article-wrapper">
     <div class="back-link-wrapper">
@@ -539,11 +541,21 @@
     </article>
   </main>
 
+  <!-- @partial:footer -->
   <footer class="site-footer">
-    <div class="footer-bottom">
-      <p>&copy; 2026 OpenCrawling. Apache-2.0 Licensed. Built for Zero-Trust Enterprise AI &amp; Ingestion.</p>
+    <div class="footer-container">
+      <div class="footer-brand">
+        <img src="../assets/logo-without-text-200px.png" alt="OpenCrawling Logo" class="footer-logo">
+        <span>OpenCrawling&reg;</span>
+      </div>
+      <div class="footer-info">
+        <p>Distributed under the <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.</p>
+        <p>OpenCrawling&reg; is a registered trademark of the OpenCrawling Organization. View our <a href="https://gitlab.com/opencrawling-group/opencrawling/-/blob/main/TRADEMARK.md" target="_blank" rel="noopener noreferrer">Trademark Policy</a>.</p>
+        <p>&copy; 2026 OpenCrawling Organization. Built with passion for open-source enterprise AI. Contact: <a href="mailto:info@opencrawling.org">info@opencrawling.org</a></p>
+      </div>
     </div>
   </footer>
+  <!-- /@partial:footer -->
 
   <script src="../js/main.js"></script>
 </body>

@@ -33,6 +33,22 @@ Alternatively, you can open `index.html` directly in any modern web browser or s
 python3 -m http.server 8080
 ```
 
+## 🧩 Shared Header & Footer Partials
+
+The top navigation bar and footer are maintained in a single place:
+- `partials/header.html`
+- `partials/footer.html`
+
+After editing either partial (or adding a new HTML page / blog post with `<!-- @partial:header --><!-- /@partial:header -->` and `<!-- @partial:footer --><!-- /@partial:footer -->`), run:
+
+```bash
+# Sync partials into all HTML pages (resolves relative paths & active nav state automatically)
+npm run sync:layout
+
+# Verify all pages are in sync (also enforced by .github/workflows/check-layout.yml)
+npm run check:layout
+```
+
 ## 📂 Project Structure
 
 ```text

@@ -1,0 +1,25 @@
+name: Check Layout Partials
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.html"
+      - "partials/**"
+      - "scripts/sync-layout.mjs"
+  pull_request:
+    paths:
+      - "**/*.html"
+      - "partials/**"
+      - "scripts/sync-layout.mjs"
+
+jobs:
+  check-layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify header and footer match partials
+        run: npm run check:layout

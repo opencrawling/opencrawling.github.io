@@ -4,7 +4,9 @@
   "description": "The brand new website of the OpenCrawling organization",
   "scripts": {
     "start": "npx -y http-server ./ -p 8080 -o",
-    "dev": "npx -y http-server ./ -p 8080 -o"
+    "dev": "npx -y http-server ./ -p 8080 -o",
+    "sync:layout": "node scripts/sync-layout.mjs",
+    "check:layout": "node scripts/sync-layout.mjs --check"
   },
   "keywords": [
     "opencrawling",
