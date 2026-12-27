@@ -28,37 +28,6 @@
   
   <!-- CSS Stylesheets -->
   <link rel="stylesheet" href="css/styles.css">
-  
-  <!-- Mermaid.js for Architecture Diagram -->
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
-  <script>
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: 'dark',
-      securityLevel: 'loose',
-      flowchart: {
-        useMaxWidth: true,
-        htmlLabels: true,
-        curve: 'basis'
-      },
-      themeVariables: {
-        primaryColor: '#1E293B',
-        primaryTextColor: '#F1F5F9',
-        primaryBorderColor: '#8B5CF6',
-        lineColor: '#06B6D4',
-        secondaryColor: '#0F172A',
-        tertiaryColor: '#07090E',
-        nodeBorder: '#8B5CF6',
-        mainBkg: '#0F172A',
-        clusterBkg: 'rgba(15, 23, 42, 0.7)',
-        clusterBorder: '#475569',
-        edgeLabelBackground: '#0F172A'
-      }
-    });
-    document.addEventListener('DOMContentLoaded', () => {
-      mermaid.run({ querySelector: '.mermaid' });
-    });
-  </script>
 
   <style>
     .aiops-wrapper {
@@ -169,16 +138,11 @@
       border: 1px solid rgba(6, 182, 212, 0.3);
     }
 
-    .mermaid {
-      display: flex;
-      justify-content: center;
-      overflow-x: auto;
-      padding: 0.5rem 0;
-    }
-
-    .mermaid svg {
+    .aiops-diagram-img {
+      display: block;
       max-width: 100%;
       height: auto;
+      margin: 0 auto;
     }
   </style>
 </head>
@@ -285,52 +249,12 @@
       <h2 style="font-family: var(--font-heading); font-size: 2rem; color: #F8FAFC; margin-bottom: 1.5rem; text-align: center;">
         AIOps Observability Architecture
       </h2>
-      <div class="card-box" style="padding: 2.5rem; text-align: center;">
-        <pre class="mermaid">
-flowchart TD
-    subgraph Engine["OpenCrawling Engine"]
-        Scanner["Repository Connector Scan"]
-        TikaExtractor["Apache Tika Text Extractor"]
-        Chunker["Token Text Splitter"]
-        Embedder["Embedding Microservice"]
-        Writer["PgVector / Milvus Writer"]
-    end
-
-    subgraph Telemetry["OpenTelemetry &amp; Micrometer"]
-        TraceStore["TelemetryTraceStore (OTel Spans)"]
-        ErrorLog["InMemoryLogAppender"]
-        Metrics["Micrometer Performance Counters"]
-    end
-
-    subgraph AIOps["AIOps Diagnostic Layer"]
-        McpTools["ObservabilityMcpTools (System MCP)"]
-        DiagnosticEngine["AIOpsDiagnosticService"]
-        RESTController["ObservabilityController (/api/observability)"]
-    end
-
-    subgraph AdminUI["Admin Console (oc-admin-ui)"]
-        DiagnoseBtn["Diagnose with AI Button"]
-        RCAModal["AIOps Diagnostic Modal"]
-    end
-
-    Scanner -->|"Span Record"| TraceStore
-    TikaExtractor -->|"Span Record"| TraceStore
-    Chunker -->|"Span Record"| TraceStore
-    Embedder -->|"Span Record"| TraceStore
-    Writer -->|"Span Record"| TraceStore
-
-    Writer -->|"Exception Event"| ErrorLog
-
-    TraceStore --> McpTools
-    ErrorLog --> McpTools
-    Metrics --> McpTools
-
-    McpTools --> DiagnosticEngine
-    DiagnosticEngine --> RESTController
-
-    DiagnoseBtn -->|"GET /api/observability/diagnose/{id}"| RESTController
-    RESTController -->|"DiagnosticReport JSON"| RCAModal
-        </pre>
+      <div class="card-box" style="padding: 2.5rem; text-align: center; background: #0B1120;">
+        <img
+          src="assets/aiops-observability-architecture.svg"
+          alt="AIOps Observability Architecture: OpenCrawling Engine (Scanner, Apache Tika Extractor, Token Text Splitter, Embedding Microservice, PgVector/Milvus Writer) emits spans and exceptions to OpenTelemetry and Micrometer (TelemetryTraceStore, InMemoryLogAppender, Micrometer Performance Counters), which feed the AIOps Diagnostic Layer (ObservabilityMcpTools, AIOpsDiagnosticService, ObservabilityController) consumed by the Admin Console (Diagnose with AI Button and AIOps Diagnostic Modal)."
+          class="aiops-diagram-img"
+        >
       </div>
     </section>
 
